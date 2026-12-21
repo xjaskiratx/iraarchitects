@@ -93,7 +93,7 @@ export function RoomShowcase() {
         const dimLayer = finaleTrack.querySelector<HTMLElement>('.room-dim-layer')
         const lastCaption = finaleTrack.querySelector<HTMLElement>('.room-caption')
         const lastTopBar = finaleTrack.querySelector<HTMLElement>('.room-topbar')
-        const words = gsap.utils.toArray<HTMLElement>('.team-word', finaleTrack)
+        const lines = gsap.utils.toArray<HTMLElement>('.team-line', finaleTrack)
         const spotlightGlow = finaleTrack.querySelector<HTMLElement>('.spotlight-glow')
         const p1Portrait = finaleTrack.querySelector<HTMLElement>('.spotlight-p1-portrait')
         const nameBlock = finaleTrack.querySelector<HTMLElement>('.architect-name-block')
@@ -124,24 +124,19 @@ export function RoomShowcase() {
           tl.to(lastTopBar, { opacity: 0, duration: 0.08, ease: 'power1.out' }, 0)
         }
 
-        // 2. Rotate in 'meet the people behind' — all letters of one word at once, word by word (no slide)
-        words.forEach((word, idx) => {
-          const letters = word.querySelectorAll<HTMLElement>('.team-letter')
+        // 2 & 3. Line by line: reveal -> hide -> next line reveals -> hide -> next line reveals
+        lines.forEach((line, idx) => {
+          const letters = line.querySelectorAll<HTMLElement>('.team-letter')
+          const startAt = 0.1 + idx * 0.095
           tl.fromTo(
             letters,
             { rotateY: 90, opacity: 0 },
-            { rotateY: 0, opacity: 1, duration: 0.05, ease: 'power2.out' },
-            0.1 + idx * 0.04
-          )
-        })
-
-        // 3. Close the words the exact same way they appeared (no slide)
-        words.forEach((word, idx) => {
-          const letters = word.querySelectorAll<HTMLElement>('.team-letter')
-          tl.to(
+            { rotateY: 0, opacity: 1, duration: 0.035, ease: 'power2.out' },
+            startAt
+          ).to(
             letters,
-            { rotateY: -90, opacity: 0, duration: 0.045, ease: 'power2.in' },
-            0.28 + idx * 0.032
+            { rotateY: -90, opacity: 0, duration: 0.035, ease: 'power2.in' },
+            startAt + 0.05
           )
         })
 

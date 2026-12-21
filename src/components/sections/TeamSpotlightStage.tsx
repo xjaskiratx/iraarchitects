@@ -30,7 +30,10 @@ export function TeamSpotlightStage() {
       >
         <h2 className="flex flex-col items-start gap-1 text-left text-5xl font-light uppercase leading-[0.98] tracking-tight sm:text-7xl md:text-8xl lg:text-9xl">
           {WORD_LINES.map((words, lineIdx) => (
-            <span key={lineIdx} className="flex flex-wrap justify-start gap-x-5 md:gap-x-8">
+            <span
+              key={lineIdx}
+              className="team-line flex flex-wrap justify-start gap-x-5 md:gap-x-8"
+            >
               {words.map((word) => (
                 <span
                   key={word}
