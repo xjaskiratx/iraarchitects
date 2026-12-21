@@ -49,9 +49,10 @@ export function RoomShowcase() {
             end: 'top top',
             snap: {
               snapTo: 1,
-              duration: { min: 0.18, max: 0.4 },
-              delay: 0.04,
-              ease: 'power2.out',
+              duration: 0.35,
+              delay: 0,
+              inertia: false,
+              ease: 'power3.out',
             },
           })
         }
@@ -128,8 +129,8 @@ export function RoomShowcase() {
           const letters = word.querySelectorAll<HTMLElement>('.team-letter')
           tl.fromTo(
             letters,
-            { rotateY: 90, rotateX: 35, y: 18, opacity: 0 },
-            { rotateY: 0, rotateX: 0, y: 0, opacity: 1, duration: 0.05, ease: 'power2.out' },
+            { rotateY: 90, y: 18, opacity: 0 },
+            { rotateY: 0, y: 0, opacity: 1, duration: 0.05, ease: 'power2.out' },
             0.1 + idx * 0.04
           )
         })
@@ -139,7 +140,7 @@ export function RoomShowcase() {
           const letters = word.querySelectorAll<HTMLElement>('.team-letter')
           tl.to(
             letters,
-            { rotateY: -90, rotateX: -35, y: -18, opacity: 0, duration: 0.045, ease: 'power2.in' },
+            { rotateY: -90, y: -18, opacity: 0, duration: 0.045, ease: 'power2.in' },
             0.28 + idx * 0.032
           )
         })
