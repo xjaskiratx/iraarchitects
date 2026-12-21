@@ -23,14 +23,14 @@ export function TeamSpotlightStage() {
         }}
       />
 
-      {/* Bronze word-by-word 3D rotate reveal & close */}
+      {/* Bronze word-by-word 3D rotate reveal & close (left-aligned) */}
       <div
-        className="absolute inset-0 flex items-center justify-center px-6 md:px-12"
+        className="absolute inset-0 flex items-center justify-start px-8 md:px-16 lg:px-24"
         style={{ perspective: '900px' }}
       >
-        <h2 className="flex flex-col items-center gap-1 text-center text-5xl font-light uppercase leading-[0.98] tracking-tight sm:text-7xl md:text-8xl lg:text-9xl">
+        <h2 className="flex flex-col items-start gap-1 text-left text-5xl font-light uppercase leading-[0.98] tracking-tight sm:text-7xl md:text-8xl lg:text-9xl">
           {WORD_LINES.map((words, lineIdx) => (
-            <span key={lineIdx} className="flex flex-wrap justify-center gap-x-5 md:gap-x-8">
+            <span key={lineIdx} className="flex flex-wrap justify-start gap-x-5 md:gap-x-8">
               {words.map((word) => (
                 <span
                   key={word}
@@ -66,7 +66,7 @@ export function TeamSpotlightStage() {
           </p>
         </div>
 
-        <div className="spotlight-p1-portrait order-1 relative flex h-full w-full items-center justify-center overflow-hidden opacity-0 md:order-2">
+        <div className="spotlight-p1-portrait swoosh-rtl-mask order-1 relative flex h-full w-full items-center justify-center overflow-hidden opacity-0 md:order-2">
           <div
             className="relative h-[84vh] w-[92%] max-w-xl overflow-hidden md:h-[88vh]"
             style={{

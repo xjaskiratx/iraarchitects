@@ -124,59 +124,63 @@ export function RoomShowcase() {
           tl.to(lastTopBar, { opacity: 0, duration: 0.08, ease: 'power1.out' }, 0)
         }
 
-        // 2. Rotate in 'meet the people behind' — all letters of one word at once, word by word
+        // 2. Rotate in 'meet the people behind' — all letters of one word at once, word by word (no slide)
         words.forEach((word, idx) => {
           const letters = word.querySelectorAll<HTMLElement>('.team-letter')
           tl.fromTo(
             letters,
-            { rotateY: 90, y: 18, opacity: 0 },
-            { rotateY: 0, y: 0, opacity: 1, duration: 0.05, ease: 'power2.out' },
+            { rotateY: 90, opacity: 0 },
+            { rotateY: 0, opacity: 1, duration: 0.05, ease: 'power2.out' },
             0.1 + idx * 0.04
           )
         })
 
-        // 3. Close the words the exact same way they appeared (all letters of a word at once, word by word)
+        // 3. Close the words the exact same way they appeared (no slide)
         words.forEach((word, idx) => {
           const letters = word.querySelectorAll<HTMLElement>('.team-letter')
           tl.to(
             letters,
-            { rotateY: -90, y: -18, opacity: 0, duration: 0.045, ease: 'power2.in' },
+            { rotateY: -90, opacity: 0, duration: 0.045, ease: 'power2.in' },
             0.28 + idx * 0.032
           )
         })
 
-        // 4. Person 1 Portrait: Soft spotlight on right + quick name on left (no sharp edges)
+        // 4. Person 1 Portrait: Swooshing right-to-left reveal -> reveals name on left
         if (spotlightGlow) {
           tl.fromTo(
             spotlightGlow,
-            { opacity: 0, xPercent: 24 },
-            { opacity: 1, xPercent: 24, duration: 0.06, ease: 'power2.out' },
+            { opacity: 0, xPercent: 35 },
+            { opacity: 1, xPercent: 20, duration: 0.06, ease: 'power2.out' },
             0.4
           )
         }
         if (p1Portrait) {
           tl.fromTo(
             p1Portrait,
-            { opacity: 0, scale: 0.96 },
-            { opacity: 1, scale: 1, duration: 0.07, ease: 'power2.out' },
+            { opacity: 0, x: 48, maskPosition: '0% 0%' },
+            { opacity: 1, x: 0, maskPosition: '50% 0%', duration: 0.075, ease: 'power2.out' },
             0.4
           )
         }
         if (nameBlock) {
           tl.fromTo(
             nameBlock,
-            { opacity: 0, y: 42 },
-            { opacity: 1, y: 0, duration: 0.05, ease: 'power3.out' },
-            0.41
+            { opacity: 0, x: 36 },
+            { opacity: 1, x: 0, duration: 0.055, ease: 'power3.out' },
+            0.425
           )
         }
 
-        // 5. Person 1 About: Full-bleed studio portrait (left) + two quick paragraphs (right)
+        // 5. Fade out runs from right to left -> Person 1 About
         if (p1Portrait) {
-          tl.to(p1Portrait, { opacity: 0, scale: 0.98, duration: 0.05, ease: 'power2.in' }, 0.53)
+          tl.to(
+            p1Portrait,
+            { opacity: 0, x: -32, maskPosition: '100% 0%', duration: 0.06, ease: 'power2.in' },
+            0.53
+          )
         }
         if (nameBlock) {
-          tl.to(nameBlock, { opacity: 0, y: -28, duration: 0.04, ease: 'power2.in' }, 0.53)
+          tl.to(nameBlock, { opacity: 0, x: -28, duration: 0.045, ease: 'power2.in' }, 0.54)
         }
         if (spotlightGlow) {
           tl.to(spotlightGlow, { opacity: 0, duration: 0.05, ease: 'power1.out' }, 0.54)

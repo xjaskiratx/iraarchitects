@@ -34,3 +34,31 @@ body {
   background-clip: text;
   color: transparent;
 }
+
+/* Soft-feathered right-to-left swoosh mask (0% = hidden, 50% = visible, 100% = faded out R->L) */
+.swoosh-rtl-mask {
+  -webkit-mask-image: linear-gradient(
+    to left,
+    transparent 0%,
+    transparent 26%,
+    black 40%,
+    black 60%,
+    transparent 74%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to left,
+    transparent 0%,
+    transparent 26%,
+    black 40%,
+    black 60%,
+    transparent 74%,
+    transparent 100%
+  );
+  -webkit-mask-size: 320% 100%;
+  mask-size: 320% 100%;
+  -webkit-mask-position: 0% 0%;
+  mask-position: 0% 0%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
