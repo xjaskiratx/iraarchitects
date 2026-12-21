@@ -34,9 +34,17 @@ export function TeamSpotlightStage() {
               {words.map((word) => (
                 <span
                   key={word}
-                  className="team-word bronze-gold-text inline-block origin-bottom opacity-0 will-change-transform"
+                  className="team-word inline-flex"
+                  style={{ perspective: '700px' }}
                 >
-                  {word}
+                  {word.split('').map((char, charIdx) => (
+                    <span
+                      key={`${word}-${charIdx}`}
+                      className="team-letter bronze-gold-text inline-block origin-center opacity-0 will-change-transform"
+                    >
+                      {char}
+                    </span>
+                  ))}
                 </span>
               ))}
             </span>

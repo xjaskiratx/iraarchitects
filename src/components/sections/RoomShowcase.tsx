@@ -125,20 +125,22 @@ export function RoomShowcase() {
 
         // 2. Rotate in 'meet the people behind' — all letters of one word at once, word by word
         words.forEach((word, idx) => {
+          const letters = word.querySelectorAll<HTMLElement>('.team-letter')
           tl.fromTo(
-            word,
-            { rotateX: 88, y: 24, opacity: 0 },
-            { rotateX: 0, y: 0, opacity: 1, duration: 0.045, ease: 'power2.out' },
-            0.1 + idx * 0.035
+            letters,
+            { rotateY: 90, rotateX: 35, y: 18, opacity: 0 },
+            { rotateY: 0, rotateX: 0, y: 0, opacity: 1, duration: 0.05, ease: 'power2.out' },
+            0.1 + idx * 0.04
           )
         })
 
-        // 3. Close the words the exact same way they appeared (word by word)
+        // 3. Close the words the exact same way they appeared (all letters of a word at once, word by word)
         words.forEach((word, idx) => {
+          const letters = word.querySelectorAll<HTMLElement>('.team-letter')
           tl.to(
-            word,
-            { rotateX: -88, y: -24, opacity: 0, duration: 0.04, ease: 'power2.in' },
-            0.27 + idx * 0.03
+            letters,
+            { rotateY: -90, rotateX: -35, y: -18, opacity: 0, duration: 0.045, ease: 'power2.in' },
+            0.28 + idx * 0.032
           )
         })
 
