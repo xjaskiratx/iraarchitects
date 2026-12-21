@@ -84,8 +84,12 @@ export function RoomShowcase() {
         const spotlightGlow = finaleTrack.querySelector<HTMLElement>('.spotlight-glow')
         const leftPortrait = finaleTrack.querySelector<HTMLElement>('.spotlight-left-portrait')
         const nameBlock = finaleTrack.querySelector<HTMLElement>('.architect-name-block')
-        const rightPortrait = finaleTrack.querySelector<HTMLElement>('.spotlight-right-portrait')
+        const p1BgPortrait = finaleTrack.querySelector<HTMLElement>('.p1-bg-portrait')
         const bioBlock = finaleTrack.querySelector<HTMLElement>('.architect-bio-block')
+        const p2Portrait = finaleTrack.querySelector<HTMLElement>('.spotlight-p2-portrait')
+        const p2NameBlock = finaleTrack.querySelector<HTMLElement>('.architect2-name-block')
+        const p2BgPortrait = finaleTrack.querySelector<HTMLElement>('.p2-bg-portrait')
+        const p2BioBlock = finaleTrack.querySelector<HTMLElement>('.architect2-bio-block')
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -98,13 +102,13 @@ export function RoomShowcase() {
 
         // 1. Dim Room 5 itself to black and fade its room labels
         if (dimLayer) {
-          tl.to(dimLayer, { opacity: 0.98, duration: 0.14, ease: 'power1.inOut' }, 0)
+          tl.to(dimLayer, { opacity: 0.98, duration: 0.1, ease: 'power1.inOut' }, 0)
         }
         if (lastCaption) {
-          tl.to(lastCaption, { opacity: 0, y: -24, duration: 0.1, ease: 'power1.out' }, 0)
+          tl.to(lastCaption, { opacity: 0, y: -24, duration: 0.08, ease: 'power1.out' }, 0)
         }
         if (lastTopBar) {
-          tl.to(lastTopBar, { opacity: 0, duration: 0.1, ease: 'power1.out' }, 0)
+          tl.to(lastTopBar, { opacity: 0, duration: 0.08, ease: 'power1.out' }, 0)
         }
 
         // 2. Rotate in 'meet the people behind' — all letters of one word at once, word by word
@@ -112,8 +116,8 @@ export function RoomShowcase() {
           tl.fromTo(
             word,
             { rotateX: 88, y: 24, opacity: 0 },
-            { rotateX: 0, y: 0, opacity: 1, duration: 0.06, ease: 'power2.out' },
-            0.14 + idx * 0.05
+            { rotateX: 0, y: 0, opacity: 1, duration: 0.045, ease: 'power2.out' },
+            0.1 + idx * 0.035
           )
         })
 
@@ -121,85 +125,118 @@ export function RoomShowcase() {
         words.forEach((word, idx) => {
           tl.to(
             word,
-            { rotateX: -88, y: -24, opacity: 0, duration: 0.055, ease: 'power2.in' },
-            0.38 + idx * 0.04
+            { rotateX: -88, y: -24, opacity: 0, duration: 0.04, ease: 'power2.in' },
+            0.27 + idx * 0.03
           )
         })
 
-        // 4. Spotlight scrolls in quickly from the left -> zoomed-in portrait + quick name on right
+        // 4. Person 1 Portrait: Spotlight from left + quick name on right
         if (spotlightGlow) {
           tl.fromTo(
             spotlightGlow,
             { opacity: 0, xPercent: -35 },
-            { opacity: 1, xPercent: 0, duration: 0.07, ease: 'power2.out' },
-            0.55
+            { opacity: 1, xPercent: 0, duration: 0.05, ease: 'power2.out' },
+            0.4
           )
         }
         if (leftPortrait) {
           tl.fromTo(
             leftPortrait,
-            {
-              opacity: 0,
-              clipPath: 'circle(0% at 0% 50%)',
-            },
-            {
-              opacity: 1,
-              clipPath: 'circle(85% at 42% 50%)',
-              duration: 0.08,
-              ease: 'power2.out',
-            },
-            0.55
+            { opacity: 0, clipPath: 'circle(0% at 0% 50%)' },
+            { opacity: 1, clipPath: 'circle(85% at 42% 50%)', duration: 0.06, ease: 'power2.out' },
+            0.4
           )
         }
         if (nameBlock) {
           tl.fromTo(
             nameBlock,
             { opacity: 0, y: 42 },
-            { opacity: 1, y: 0, duration: 0.06, ease: 'power3.out' },
-            0.57
+            { opacity: 1, y: 0, duration: 0.05, ease: 'power3.out' },
+            0.41
           )
         }
 
-        // 5. Shift spotlight to right side -> seated architect.jpg + two quick paragraphs on left
+        // 5. Person 1 About: Full-bleed studio portrait (left) + two quick paragraphs (right)
         if (leftPortrait) {
           tl.to(
             leftPortrait,
-            { opacity: 0, clipPath: 'circle(0% at 25% 50%)', duration: 0.08, ease: 'power2.in' },
-            0.74
+            { opacity: 0, clipPath: 'circle(0% at 25% 50%)', duration: 0.05, ease: 'power2.in' },
+            0.53
           )
         }
         if (nameBlock) {
-          tl.to(nameBlock, { opacity: 0, y: -28, duration: 0.06, ease: 'power2.in' }, 0.74)
+          tl.to(nameBlock, { opacity: 0, y: -28, duration: 0.04, ease: 'power2.in' }, 0.53)
         }
         if (spotlightGlow) {
-          tl.to(
-            spotlightGlow,
-            { xPercent: 48, duration: 0.1, ease: 'power2.inOut' },
-            0.75
-          )
+          tl.to(spotlightGlow, { opacity: 0, duration: 0.05, ease: 'power1.out' }, 0.54)
         }
-        if (rightPortrait) {
-          tl.fromTo(
-            rightPortrait,
-            {
-              opacity: 0,
-              clipPath: 'circle(0% at 20% 50%)',
-            },
-            {
-              opacity: 1,
-              clipPath: 'circle(85% at 55% 50%)',
-              duration: 0.09,
-              ease: 'power2.out',
-            },
-            0.79
-          )
+        if (p1BgPortrait) {
+          tl.fromTo(p1BgPortrait, { opacity: 0 }, { opacity: 1, duration: 0.07, ease: 'power2.out' }, 0.55)
         }
         if (bioBlock) {
           tl.fromTo(
             bioBlock,
             { opacity: 0, y: 48 },
-            { opacity: 1, y: 0, duration: 0.08, ease: 'power3.out' },
-            0.81
+            { opacity: 1, y: 0, duration: 0.06, ease: 'power3.out' },
+            0.57
+          )
+        }
+
+        // 6. Person 2 Portrait: Spotlight on right + quick name on left
+        if (p1BgPortrait) {
+          tl.to(p1BgPortrait, { opacity: 0, duration: 0.05, ease: 'power2.in' }, 0.69)
+        }
+        if (bioBlock) {
+          tl.to(bioBlock, { opacity: 0, y: -28, duration: 0.04, ease: 'power2.in' }, 0.69)
+        }
+        if (spotlightGlow) {
+          tl.fromTo(
+            spotlightGlow,
+            { opacity: 0, xPercent: 52 },
+            { opacity: 1, xPercent: 48, duration: 0.05, ease: 'power2.out' },
+            0.72
+          )
+        }
+        if (p2Portrait) {
+          tl.fromTo(
+            p2Portrait,
+            { opacity: 0, clipPath: 'circle(0% at 100% 50%)' },
+            { opacity: 1, clipPath: 'circle(85% at 58% 50%)', duration: 0.06, ease: 'power2.out' },
+            0.72
+          )
+        }
+        if (p2NameBlock) {
+          tl.fromTo(
+            p2NameBlock,
+            { opacity: 0, y: 42 },
+            { opacity: 1, y: 0, duration: 0.05, ease: 'power3.out' },
+            0.73
+          )
+        }
+
+        // 7. Person 2 About: Full-bleed studio portrait (right) + two quick paragraphs (left)
+        if (p2Portrait) {
+          tl.to(
+            p2Portrait,
+            { opacity: 0, clipPath: 'circle(0% at 75% 50%)', duration: 0.05, ease: 'power2.in' },
+            0.85
+          )
+        }
+        if (p2NameBlock) {
+          tl.to(p2NameBlock, { opacity: 0, y: -28, duration: 0.04, ease: 'power2.in' }, 0.85)
+        }
+        if (spotlightGlow) {
+          tl.to(spotlightGlow, { opacity: 0, duration: 0.05, ease: 'power1.out' }, 0.86)
+        }
+        if (p2BgPortrait) {
+          tl.fromTo(p2BgPortrait, { opacity: 0 }, { opacity: 1, duration: 0.07, ease: 'power2.out' }, 0.87)
+        }
+        if (p2BioBlock) {
+          tl.fromTo(
+            p2BioBlock,
+            { opacity: 0, y: 48 },
+            { opacity: 1, y: 0, duration: 0.06, ease: 'power3.out' },
+            0.89
           )
         }
       }
@@ -265,7 +302,7 @@ export function RoomShowcase() {
       ))}
 
       {/* Room 5 + Sticky Finale Track: dims itself into bronze text and architect spotlight */}
-      <div className="finale-scroll-track relative h-[460vh] w-full">
+      <div className="finale-scroll-track relative h-[620vh] w-full">
         <article className="room-panel sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[var(--arch-charcoal)]">
           <div className="room-media-zoom absolute inset-0 will-change-transform">
             <MediaFrame asset={lastRoom.media} className="h-full w-full object-cover" />
