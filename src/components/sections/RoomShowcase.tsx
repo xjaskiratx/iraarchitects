@@ -94,15 +94,19 @@ export function RoomShowcase() {
         const lastCaption = finaleTrack.querySelector<HTMLElement>('.room-caption')
         const lastTopBar = finaleTrack.querySelector<HTMLElement>('.room-topbar')
         const lines = gsap.utils.toArray<HTMLElement>('.team-line', finaleTrack)
-        const spotlightGlow = finaleTrack.querySelector<HTMLElement>('.spotlight-glow')
-        const p1Portrait = finaleTrack.querySelector<HTMLElement>('.spotlight-p1-portrait')
-        const nameBlock = finaleTrack.querySelector<HTMLElement>('.architect-name-block')
-        const p1BgPortrait = finaleTrack.querySelector<HTMLElement>('.p1-bg-portrait')
-        const bioBlock = finaleTrack.querySelector<HTMLElement>('.architect-bio-block')
-        const p2Portrait = finaleTrack.querySelector<HTMLElement>('.spotlight-p2-portrait')
-        const p2NameBlock = finaleTrack.querySelector<HTMLElement>('.architect2-name-block')
-        const p2BgPortrait = finaleTrack.querySelector<HTMLElement>('.p2-bg-portrait')
-        const p2BioBlock = finaleTrack.querySelector<HTMLElement>('.architect2-bio-block')
+        const p1First = finaleTrack.querySelector<HTMLElement>('.p1-first-name')
+        const p1Mid = finaleTrack.querySelector<HTMLElement>('.p1-mid-photo')
+        const p1Last = finaleTrack.querySelector<HTMLElement>('.p1-last-name')
+        const p1FullStage = finaleTrack.querySelector<HTMLElement>('.p1-full-stage')
+        const p1FullPhoto = finaleTrack.querySelector<HTMLElement>('.p1-full-photo')
+        const p1FullText = finaleTrack.querySelector<HTMLElement>('.p1-full-text')
+
+        const p2First = finaleTrack.querySelector<HTMLElement>('.p2-first-name')
+        const p2Mid = finaleTrack.querySelector<HTMLElement>('.p2-mid-photo')
+        const p2Last = finaleTrack.querySelector<HTMLElement>('.p2-last-name')
+        const p2FullStage = finaleTrack.querySelector<HTMLElement>('.p2-full-stage')
+        const p2FullPhoto = finaleTrack.querySelector<HTMLElement>('.p2-full-photo')
+        const p2FullText = finaleTrack.querySelector<HTMLElement>('.p2-full-text')
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -115,134 +119,101 @@ export function RoomShowcase() {
 
         // 1. Dim Room 5 itself to black and fade its room labels
         if (dimLayer) {
-          tl.to(dimLayer, { opacity: 0.98, duration: 0.1, ease: 'power1.inOut' }, 0)
+          tl.to(dimLayer, { opacity: 0.98, duration: 0.08, ease: 'power1.inOut' }, 0)
         }
         if (lastCaption) {
-          tl.to(lastCaption, { opacity: 0, y: -24, duration: 0.08, ease: 'power1.out' }, 0)
+          tl.to(lastCaption, { opacity: 0, y: -24, duration: 0.07, ease: 'power1.out' }, 0)
         }
         if (lastTopBar) {
-          tl.to(lastTopBar, { opacity: 0, duration: 0.08, ease: 'power1.out' }, 0)
+          tl.to(lastTopBar, { opacity: 0, duration: 0.07, ease: 'power1.out' }, 0)
         }
 
-        // 2 & 3. Line by line: reveal -> hide -> next line reveals -> hide -> next line reveals
+        // 2 & 3. Line by line from 45deg: reveal -> hide -> next line reveals -> hide -> next line reveals
         lines.forEach((line, idx) => {
           const letters = line.querySelectorAll<HTMLElement>('.team-letter')
-          const startAt = 0.1 + idx * 0.095
+          const startAt = 0.08 + idx * 0.08
           tl.fromTo(
             letters,
-            { rotateY: 90, opacity: 0 },
-            { rotateY: 0, opacity: 1, duration: 0.035, ease: 'power2.out' },
+            { rotateY: 45, opacity: 0 },
+            { rotateY: 0, opacity: 1, duration: 0.03, ease: 'power2.out' },
             startAt
           ).to(
             letters,
-            { rotateY: -90, opacity: 0, duration: 0.035, ease: 'power2.in' },
-            startAt + 0.05
+            { rotateY: -45, opacity: 0, duration: 0.03, ease: 'power2.in' },
+            startAt + 0.042
           )
         })
 
-        // 4. Person 1 Portrait: Swooshing right-to-left reveal -> reveals name on left
-        if (spotlightGlow) {
-          tl.fromTo(
-            spotlightGlow,
-            { opacity: 0, xPercent: 35 },
-            { opacity: 1, xPercent: 20, duration: 0.06, ease: 'power2.out' },
-            0.4
-          )
+        // 4. Person 1 — 3-part spotlight (Left: First Name -> Middle: Photo -> Right: Last Name), one by one
+        if (p1First) {
+          tl.fromTo(p1First, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.34)
+            .to(p1First, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.385)
         }
-        if (p1Portrait) {
-          tl.fromTo(
-            p1Portrait,
-            { opacity: 0, x: 48, maskPosition: '0% 0%' },
-            { opacity: 1, x: 0, maskPosition: '50% 0%', duration: 0.075, ease: 'power2.out' },
-            0.4
-          )
+        if (p1Mid) {
+          tl.fromTo(p1Mid, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.39)
+            .to(p1Mid, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.435)
         }
-        if (nameBlock) {
-          tl.fromTo(
-            nameBlock,
-            { opacity: 0, x: 36 },
-            { opacity: 1, x: 0, duration: 0.055, ease: 'power3.out' },
-            0.425
-          )
+        if (p1Last) {
+          tl.fromTo(p1Last, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.44)
+            .to(p1Last, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.485)
         }
 
-        // 5. Fade out runs from right to left -> Person 1 About
-        if (p1Portrait) {
-          tl.to(
-            p1Portrait,
-            { opacity: 0, x: -32, maskPosition: '100% 0%', duration: 0.06, ease: 'power2.in' },
-            0.53
-          )
+        // 5. Person 1 — Full-screen slide-up: slower photo, faster big name bottom-left + info right
+        if (p1FullStage) {
+          tl.fromTo(p1FullStage, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.505)
         }
-        if (nameBlock) {
-          tl.to(nameBlock, { opacity: 0, x: -28, duration: 0.045, ease: 'power2.in' }, 0.54)
-        }
-        if (spotlightGlow) {
-          tl.to(spotlightGlow, { opacity: 0, duration: 0.05, ease: 'power1.out' }, 0.54)
-        }
-        if (p1BgPortrait) {
-          tl.fromTo(p1BgPortrait, { opacity: 0 }, { opacity: 1, duration: 0.07, ease: 'power2.out' }, 0.55)
-        }
-        if (bioBlock) {
+        if (p1FullPhoto) {
           tl.fromTo(
-            bioBlock,
-            { opacity: 0, y: 48 },
-            { opacity: 1, y: 0, duration: 0.06, ease: 'power3.out' },
-            0.57
+            p1FullPhoto,
+            { yPercent: 18 },
+            { yPercent: 0, duration: 0.14, ease: 'none' },
+            0.505
           )
+        }
+        if (p1FullText) {
+          tl.fromTo(
+            p1FullText,
+            { yPercent: 42 },
+            { yPercent: -6, duration: 0.14, ease: 'none' },
+            0.505
+          )
+        }
+        if (p1FullStage) {
+          tl.to(p1FullStage, { opacity: 0, duration: 0.03, ease: 'power2.in' }, 0.65)
         }
 
-        // 6. Person 2 Portrait: Soft spotlight on left + quick name on right (vice versa)
-        if (p1BgPortrait) {
-          tl.to(p1BgPortrait, { opacity: 0, duration: 0.05, ease: 'power2.in' }, 0.69)
+        // 6. Person 2 — 3-part spotlight (Left: First Name -> Middle: Photo -> Right: Last Name), one by one
+        if (p2First) {
+          tl.fromTo(p2First, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.685)
+            .to(p2First, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.73)
         }
-        if (bioBlock) {
-          tl.to(bioBlock, { opacity: 0, y: -28, duration: 0.04, ease: 'power2.in' }, 0.69)
+        if (p2Mid) {
+          tl.fromTo(p2Mid, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.735)
+            .to(p2Mid, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.78)
         }
-        if (spotlightGlow) {
-          tl.fromTo(
-            spotlightGlow,
-            { opacity: 0, xPercent: -24 },
-            { opacity: 1, xPercent: -24, duration: 0.06, ease: 'power2.out' },
-            0.72
-          )
-        }
-        if (p2Portrait) {
-          tl.fromTo(
-            p2Portrait,
-            { opacity: 0, scale: 0.96 },
-            { opacity: 1, scale: 1, duration: 0.07, ease: 'power2.out' },
-            0.72
-          )
-        }
-        if (p2NameBlock) {
-          tl.fromTo(
-            p2NameBlock,
-            { opacity: 0, y: 42 },
-            { opacity: 1, y: 0, duration: 0.05, ease: 'power3.out' },
-            0.73
-          )
+        if (p2Last) {
+          tl.fromTo(p2Last, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.785)
+            .to(p2Last, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.83)
         }
 
-        // 7. Person 2 About: Full-bleed studio portrait (right) + two quick paragraphs (left)
-        if (p2Portrait) {
-          tl.to(p2Portrait, { opacity: 0, scale: 0.98, duration: 0.05, ease: 'power2.in' }, 0.85)
+        // 7. Person 2 — Full-screen slide-up: slower photo, faster big name bottom-left + info right
+        if (p2FullStage) {
+          tl.fromTo(p2FullStage, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.85)
         }
-        if (p2NameBlock) {
-          tl.to(p2NameBlock, { opacity: 0, y: -28, duration: 0.04, ease: 'power2.in' }, 0.85)
-        }
-        if (spotlightGlow) {
-          tl.to(spotlightGlow, { opacity: 0, duration: 0.05, ease: 'power1.out' }, 0.86)
-        }
-        if (p2BgPortrait) {
-          tl.fromTo(p2BgPortrait, { opacity: 0 }, { opacity: 1, duration: 0.07, ease: 'power2.out' }, 0.87)
-        }
-        if (p2BioBlock) {
+        if (p2FullPhoto) {
           tl.fromTo(
-            p2BioBlock,
-            { opacity: 0, y: 48 },
-            { opacity: 1, y: 0, duration: 0.06, ease: 'power3.out' },
-            0.89
+            p2FullPhoto,
+            { yPercent: 18 },
+            { yPercent: 0, duration: 0.14, ease: 'none' },
+            0.85
+          )
+        }
+        if (p2FullText) {
+          tl.fromTo(
+            p2FullText,
+            { yPercent: 42 },
+            { yPercent: -6, duration: 0.14, ease: 'none' },
+            0.85
           )
         }
       }
