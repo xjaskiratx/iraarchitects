@@ -26,7 +26,7 @@ export function RoomShowcase() {
         const mediaWrap = panel.querySelector<HTMLElement>('.room-media-zoom')
         const caption = panel.querySelector<HTMLElement>('.room-caption')
 
-        // Incoming zoom-out (1.24 -> 1.0) for all rooms after Room 1
+        // Incoming zoom-out (1.24 -> 1.0) + scrollgate lock at 75% from bottom (top 25%)
         if (index > 0 && mediaWrap) {
           gsap.fromTo(
             mediaWrap,
@@ -42,6 +42,18 @@ export function RoomShowcase() {
               },
             }
           )
+
+          ScrollTrigger.create({
+            trigger: panel,
+            start: 'top 25%',
+            end: 'top top',
+            snap: {
+              snapTo: 1,
+              duration: { min: 0.18, max: 0.4 },
+              delay: 0.04,
+              ease: 'power2.out',
+            },
+          })
         }
 
         // Option 2: Weighted parallax lag on outgoing rooms while the next room enters
@@ -82,7 +94,7 @@ export function RoomShowcase() {
         const lastTopBar = finaleTrack.querySelector<HTMLElement>('.room-topbar')
         const words = gsap.utils.toArray<HTMLElement>('.team-word', finaleTrack)
         const spotlightGlow = finaleTrack.querySelector<HTMLElement>('.spotlight-glow')
-        const leftPortrait = finaleTrack.querySelector<HTMLElement>('.spotlight-left-portrait')
+        const p1Portrait = finaleTrack.querySelector<HTMLElement>('.spotlight-p1-portrait')
         const nameBlock = finaleTrack.querySelector<HTMLElement>('.architect-name-block')
         const p1BgPortrait = finaleTrack.querySelector<HTMLElement>('.p1-bg-portrait')
         const bioBlock = finaleTrack.querySelector<HTMLElement>('.architect-bio-block')
@@ -130,20 +142,20 @@ export function RoomShowcase() {
           )
         })
 
-        // 4. Person 1 Portrait: Spotlight from left + quick name on right
+        // 4. Person 1 Portrait: Soft spotlight on right + quick name on left (no sharp edges)
         if (spotlightGlow) {
           tl.fromTo(
             spotlightGlow,
-            { opacity: 0, xPercent: -35 },
-            { opacity: 1, xPercent: 0, duration: 0.05, ease: 'power2.out' },
+            { opacity: 0, xPercent: 24 },
+            { opacity: 1, xPercent: 24, duration: 0.06, ease: 'power2.out' },
             0.4
           )
         }
-        if (leftPortrait) {
+        if (p1Portrait) {
           tl.fromTo(
-            leftPortrait,
-            { opacity: 0, clipPath: 'circle(0% at 0% 50%)' },
-            { opacity: 1, clipPath: 'circle(85% at 42% 50%)', duration: 0.06, ease: 'power2.out' },
+            p1Portrait,
+            { opacity: 0, scale: 0.96 },
+            { opacity: 1, scale: 1, duration: 0.07, ease: 'power2.out' },
             0.4
           )
         }
@@ -157,12 +169,8 @@ export function RoomShowcase() {
         }
 
         // 5. Person 1 About: Full-bleed studio portrait (left) + two quick paragraphs (right)
-        if (leftPortrait) {
-          tl.to(
-            leftPortrait,
-            { opacity: 0, clipPath: 'circle(0% at 25% 50%)', duration: 0.05, ease: 'power2.in' },
-            0.53
-          )
+        if (p1Portrait) {
+          tl.to(p1Portrait, { opacity: 0, scale: 0.98, duration: 0.05, ease: 'power2.in' }, 0.53)
         }
         if (nameBlock) {
           tl.to(nameBlock, { opacity: 0, y: -28, duration: 0.04, ease: 'power2.in' }, 0.53)
@@ -182,7 +190,7 @@ export function RoomShowcase() {
           )
         }
 
-        // 6. Person 2 Portrait: Spotlight on right + quick name on left
+        // 6. Person 2 Portrait: Soft spotlight on left + quick name on right (vice versa)
         if (p1BgPortrait) {
           tl.to(p1BgPortrait, { opacity: 0, duration: 0.05, ease: 'power2.in' }, 0.69)
         }
@@ -192,16 +200,16 @@ export function RoomShowcase() {
         if (spotlightGlow) {
           tl.fromTo(
             spotlightGlow,
-            { opacity: 0, xPercent: 52 },
-            { opacity: 1, xPercent: 48, duration: 0.05, ease: 'power2.out' },
+            { opacity: 0, xPercent: -24 },
+            { opacity: 1, xPercent: -24, duration: 0.06, ease: 'power2.out' },
             0.72
           )
         }
         if (p2Portrait) {
           tl.fromTo(
             p2Portrait,
-            { opacity: 0, clipPath: 'circle(0% at 100% 50%)' },
-            { opacity: 1, clipPath: 'circle(85% at 58% 50%)', duration: 0.06, ease: 'power2.out' },
+            { opacity: 0, scale: 0.96 },
+            { opacity: 1, scale: 1, duration: 0.07, ease: 'power2.out' },
             0.72
           )
         }
@@ -216,11 +224,7 @@ export function RoomShowcase() {
 
         // 7. Person 2 About: Full-bleed studio portrait (right) + two quick paragraphs (left)
         if (p2Portrait) {
-          tl.to(
-            p2Portrait,
-            { opacity: 0, clipPath: 'circle(0% at 75% 50%)', duration: 0.05, ease: 'power2.in' },
-            0.85
-          )
+          tl.to(p2Portrait, { opacity: 0, scale: 0.98, duration: 0.05, ease: 'power2.in' }, 0.85)
         }
         if (p2NameBlock) {
           tl.to(p2NameBlock, { opacity: 0, y: -28, duration: 0.04, ease: 'power2.in' }, 0.85)

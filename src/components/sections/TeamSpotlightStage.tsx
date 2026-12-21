@@ -13,17 +13,17 @@ export function TeamSpotlightStage() {
         className="room-dim-layer absolute inset-0 bg-[#050504] opacity-0"
       />
 
-      {/* Ambient spotlight glow */}
+      {/* Soft ambient spotlight glow (no sharp edges) */}
       <div
         aria-hidden="true"
         className="spotlight-glow absolute inset-0 opacity-0"
         style={{
           background:
-            'radial-gradient(ellipse 38% 58% at 25% 50%, rgba(236, 214, 174, 0.22) 0%, rgba(196, 152, 86, 0.08) 45%, transparent 75%)',
+            'radial-gradient(ellipse 46% 68% at 50% 50%, rgba(216, 168, 114, 0.22) 0%, rgba(168, 106, 50, 0.09) 48%, transparent 78%)',
         }}
       />
 
-      {/* Bronze-gold word-by-word 3D rotate reveal & close */}
+      {/* Bronze word-by-word 3D rotate reveal & close */}
       <div
         className="absolute inset-0 flex items-center justify-center px-6 md:px-12"
         style={{ perspective: '900px' }}
@@ -44,16 +44,28 @@ export function TeamSpotlightStage() {
         </h2>
       </div>
 
-      {/* Person 1 — Stage 1: Left Spotlight (Zoomed-in Portrait) + Right Quick Name */}
+      {/* Person 1 — Stage 1: Name on Left + Enlarged Close-Up Portrait on Right */}
       <div className="architect-stage-one absolute inset-0 grid grid-cols-1 items-center md:grid-cols-2">
-        <div className="spotlight-left-portrait relative flex h-full w-full items-center justify-center overflow-hidden opacity-0">
+        <div className="architect-name-block order-2 flex flex-col justify-center px-8 opacity-0 md:order-1 md:px-16">
+          <p className="text-xs uppercase tracking-[0.28em] text-[#b8793b]">
+            Principal Architect &amp; Co-Founder
+          </p>
+          <h3 className="bronze-gold-text mt-3 text-4xl font-light tracking-tight sm:text-5xl md:text-6xl">
+            Arjun Mehta
+          </h3>
+          <p className="mt-3 text-xs uppercase tracking-[0.22em] text-[var(--arch-ivory)]/55">
+            M.Arch, Council of Architecture
+          </p>
+        </div>
+
+        <div className="spotlight-p1-portrait order-1 relative flex h-full w-full items-center justify-center overflow-hidden opacity-0 md:order-2">
           <div
-            className="relative h-[78vh] w-[82%] max-w-md overflow-hidden md:h-[82vh]"
+            className="relative h-[84vh] w-[92%] max-w-xl overflow-hidden md:h-[88vh]"
             style={{
               maskImage:
-                'radial-gradient(ellipse 72% 76% at 50% 50%, black 42%, transparent 96%)',
+                'radial-gradient(ellipse 68% 72% at 50% 50%, black 35%, transparent 94%)',
               WebkitMaskImage:
-                'radial-gradient(ellipse 72% 76% at 50% 50%, black 42%, transparent 96%)',
+                'radial-gradient(ellipse 68% 72% at 50% 50%, black 35%, transparent 94%)',
             }}
           >
             <img
@@ -64,18 +76,6 @@ export function TeamSpotlightStage() {
               className="h-full w-full object-cover object-center"
             />
           </div>
-        </div>
-
-        <div className="architect-name-block flex flex-col justify-center px-8 opacity-0 md:px-16">
-          <p className="text-xs uppercase tracking-[0.28em] text-[#cfa15a]">
-            Principal Architect &amp; Co-Founder
-          </p>
-          <h3 className="bronze-gold-text mt-3 text-4xl font-light tracking-tight sm:text-5xl md:text-6xl">
-            Arjun Mehta
-          </h3>
-          <p className="mt-3 text-xs uppercase tracking-[0.22em] text-[var(--arch-ivory)]/55">
-            M.Arch, Council of Architecture
-          </p>
         </div>
       </div>
 
@@ -112,28 +112,16 @@ export function TeamSpotlightStage() {
         </div>
       </div>
 
-      {/* Person 2 — Stage 3: Right Spotlight (Zoomed-in Portrait) + Left Quick Name */}
+      {/* Person 2 — Stage 3: Enlarged Close-Up Portrait on Left + Name on Right (vice versa) */}
       <div className="architect2-stage-one absolute inset-0 grid grid-cols-1 items-center md:grid-cols-2">
-        <div className="architect2-name-block order-2 flex flex-col justify-center px-8 opacity-0 md:order-1 md:px-16">
-          <p className="text-xs uppercase tracking-[0.28em] text-[#cfa15a]">
-            Design Director &amp; Co-Founder
-          </p>
-          <h3 className="bronze-gold-text mt-3 text-4xl font-light tracking-tight sm:text-5xl md:text-6xl">
-            Ira Kapoor
-          </h3>
-          <p className="mt-3 text-xs uppercase tracking-[0.22em] text-[var(--arch-ivory)]/55">
-            Interior Architecture &amp; Spatial Curation
-          </p>
-        </div>
-
-        <div className="spotlight-p2-portrait order-1 relative flex h-full w-full items-center justify-center overflow-hidden opacity-0 md:order-2">
+        <div className="spotlight-p2-portrait relative flex h-full w-full items-center justify-center overflow-hidden opacity-0">
           <div
-            className="relative h-[78vh] w-[82%] max-w-md overflow-hidden md:h-[82vh]"
+            className="relative h-[84vh] w-[92%] max-w-xl overflow-hidden md:h-[88vh]"
             style={{
               maskImage:
-                'radial-gradient(ellipse 72% 76% at 50% 50%, black 42%, transparent 96%)',
+                'radial-gradient(ellipse 68% 72% at 50% 50%, black 35%, transparent 94%)',
               WebkitMaskImage:
-                'radial-gradient(ellipse 72% 76% at 50% 50%, black 42%, transparent 96%)',
+                'radial-gradient(ellipse 68% 72% at 50% 50%, black 35%, transparent 94%)',
             }}
           >
             <img
@@ -144,6 +132,18 @@ export function TeamSpotlightStage() {
               className="h-full w-full object-cover object-center"
             />
           </div>
+        </div>
+
+        <div className="architect2-name-block flex flex-col justify-center px-8 opacity-0 md:px-16">
+          <p className="text-xs uppercase tracking-[0.28em] text-[#b8793b]">
+            Design Director &amp; Co-Founder
+          </p>
+          <h3 className="bronze-gold-text mt-3 text-4xl font-light tracking-tight sm:text-5xl md:text-6xl">
+            Ira Kapoor
+          </h3>
+          <p className="mt-3 text-xs uppercase tracking-[0.22em] text-[var(--arch-ivory)]/55">
+            Interior Architecture &amp; Spatial Curation
+          </p>
         </div>
       </div>
 

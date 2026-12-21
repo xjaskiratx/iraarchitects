@@ -21,14 +21,14 @@ body {
   overflow-x: clip;
 }
 
-/* Bronze-gold directional gradient for subtle studio lighting */
+/* Rich bronze gradient with subtle directional studio lighting */
 .bronze-gold-text {
   background-image: linear-gradient(
     132deg,
-    #f3dfb6 0%,
-    #cfa15a 34%,
-    #96682e 68%,
-    #5c3d19 100%
+    #e2b076 0%,
+    #b8793b 32%,
+    #864e20 68%,
+    #4c280d 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
