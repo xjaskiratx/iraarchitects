@@ -1,0 +1,95 @@
+import { useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { WaterRippleCanvas } from '@/components/effects/WaterRippleCanvas'
+import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider'
+import { HeroIntro, type RippleOrigin } from '@/components/sections/HeroIntro'
+import { RoomShowcase } from '@/components/sections/RoomShowcase'
+
+type TransitionPhase = 'idle' | 'rippling' | 'revealing' | 'entered'
+
+function HomePage() {
+  const prefersReducedMotion = useReducedMotion()
+  const [rippleOrigin, setRippleOrigin] = useState<RippleOrigin | null>(null)
+  const [videoEl, setVideoEl] = useState<HTMLVideoElement | null>(null)
+  const [phase, setPhase] = useState<TransitionPhase>('idle')
+
+  useEffect(() => {
+    if (phase !== 'revealing') return
+
+    const fadeOutWhiteMs = prefersReducedMotion ? 320 : 950
+    const doneTimer = window.setTimeout(() => {
+      setPhase('entered')
+    }, fadeOutWhiteMs)
+
+    return () => window.clearTimeout(doneTimer)
+  }, [phase, prefersReducedMotion])
+
+  const handleEnter = (origin: RippleOrigin, video: HTMLVideoElement | null) => {
+    if (phase !== 'idle') return
+    setRippleOrigin(origin)
+    setVideoEl(video)
+    setPhase('rippling')
+  }
+
+  return (
+    <main id="top" className="relative">
+      {/* Opening video (keeps playing during ripple, never replayed once entered) */}
+      {(phase === 'idle' || phase === 'rippling') && (
+        <HeroIntro onEnter={handleEnter} isTransitioning={phase === 'rippling'} />
+      )}
+
+      {/* Room showcase + dimming finale rendered once screen has washed to white */}
+      {(phase === 'revealing' || phase === 'entered') && <RoomShowcase />}
+
+      {/* Real-time WebGL water ripple refraction on the live video -> fade to white */}
+      {phase === 'rippling' && rippleOrigin && !prefersReducedMotion && (
+        <WaterRippleCanvas
+          video={videoEl}
+          origin={rippleOrigin}
+          onWhiteReached={() => setPhase('revealing')}
+        />
+      )}
+
+      {/* Reduced-motion fallback: gentle crossfade to white */}
+      {phase === 'rippling' && prefersReducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-30 bg-white"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+          onAnimationComplete={() => setPhase('revealing')}
+        />
+      )}
+
+      {/* Gradual fade from white to the first room photograph */}
+      {phase === 'revealing' && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-30 bg-white"
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 0 }}
+          transition={{
+            duration: prefersReducedMotion ? 0.3 : 0.95,
+            ease: 'easeOut',
+          }}
+        />
+      )}
+    </main>
+  )
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <SmoothScrollProvider>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+        </Routes>
+      </SmoothScrollProvider>
+    </BrowserRouter>
+  )
+}
+
+export default App
