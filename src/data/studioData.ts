@@ -98,6 +98,125 @@ export const roomShowcaseItems: RoomShowcaseItem[] = [
   },
 ]
 
-export const localProjects: Project[] = []
+export const localProjects: Project[] = [
+  {
+    id: 'proj-01',
+    slug: 'courtyard-pavilion',
+    title: 'Courtyard Pavilion',
+    location: 'Alibaug, India',
+    year: '2025',
+    category: 'Residential',
+    summary:
+      'A coastal sanctuary organized around a shaded central water court, pairing board-formed concrete with locally quarried basalt.',
+    heroMedia: {
+      id: 'landscape-6',
+      kind: 'image',
+      src: '/media/images/landscape6.jpeg',
+      alt: 'Courtyard Pavilion exterior and timber overhang',
+      width: 1280,
+      height: 984,
+    },
+    gallery: [],
+    featured: true,
+  },
+  {
+    id: 'proj-02',
+    slug: 'monolith-atelier',
+    title: 'Monolith Atelier',
+    location: 'Bengaluru, India',
+    year: '2024',
+    category: 'Commercial',
+    summary:
+      'A quiet workspace carved from monolithic lime plaster and warm oak, designed to filter harsh afternoon sun into soft ambient light.',
+    heroMedia: {
+      id: 'landscape-7',
+      kind: 'image',
+      src: '/media/images/landscape7.jpeg',
+      alt: 'Monolith Atelier sunlit interior gallery',
+      width: 1280,
+      height: 913,
+    },
+    gallery: [],
+    featured: true,
+  },
+  {
+    id: 'proj-03',
+    slug: 'veranda-house',
+    title: 'The Veranda House',
+    location: 'Goa, India',
+    year: '2024',
+    category: 'Residential',
+    summary:
+      'Deep cantilevered verandas wrap a series of breathable living volumes, blurring the threshold between monsoon gardens and interior calm.',
+    heroMedia: {
+      id: 'landscape-8',
+      kind: 'image',
+      src: '/media/images/landscape8.jpeg',
+      alt: 'The Veranda House open-plan living space',
+      width: 1280,
+      height: 800,
+    },
+    gallery: [],
+    featured: true,
+  },
+  {
+    id: 'proj-04',
+    slug: 'stone-sanctuary',
+    title: 'Stone Sanctuary',
+    location: 'New Delhi, India',
+    year: '2023',
+    category: 'Interior',
+    summary:
+      'Honed travertine, brushed brass, and bespoke joinery compose an understated urban residence grounded in tactile stillness.',
+    heroMedia: {
+      id: 'landscape-9',
+      kind: 'image',
+      src: '/media/images/landscape9.jpeg',
+      alt: 'Stone Sanctuary dining and living room',
+      width: 1280,
+      height: 853,
+    },
+    gallery: [],
+    featured: true,
+  },
+  {
+    id: 'proj-05',
+    slug: 'villa-horizon',
+    title: 'Villa Horizon',
+    location: 'Mumbai, India',
+    year: '2023',
+    category: 'Residential',
+    summary:
+      'Double-height timber soffits and floor-to-ceiling glazing frame uninterrupted views of the Arabian Sea.',
+    heroMedia: {
+      id: 'landscape-1-proj',
+      kind: 'image',
+      src: '/media/images/landscape1.jpeg',
+      alt: 'Villa Horizon living pavilion',
+      width: 1280,
+      height: 913,
+    },
+    gallery: [],
+  },
+  {
+    id: 'proj-06',
+    slug: 'casa-serena',
+    title: 'Casa Serena',
+    location: 'Udaipur, India',
+    year: '2022',
+    category: 'Hospitality',
+    summary:
+      'A boutique retreat of stepped sandstone terraces and tranquil reflecting pools overlooking the Aravalli hills.',
+    heroMedia: {
+      id: 'landscape-2-proj',
+      kind: 'image',
+      src: '/media/images/landscape2.jpeg',
+      alt: 'Casa Serena courtyard dining',
+      width: 1280,
+      height: 913,
+    },
+    gallery: [],
+  },
+]
 
 export const localJournalArticles: JournalArticle[] = []

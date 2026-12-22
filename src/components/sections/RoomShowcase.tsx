@@ -117,9 +117,9 @@ export function RoomShowcase() {
           },
         })
 
-        // 1. Dim Room 5 itself to black and fade its room labels
+        // 1. Dim Room 5 itself completely to solid black (#050504) and fade its room labels
         if (dimLayer) {
-          tl.to(dimLayer, { opacity: 0.98, duration: 0.08, ease: 'power1.inOut' }, 0)
+          tl.to(dimLayer, { opacity: 1, duration: 0.08, ease: 'power1.inOut' }, 0)
         }
         if (lastCaption) {
           tl.to(lastCaption, { opacity: 0, y: -24, duration: 0.07, ease: 'power1.out' }, 0)
@@ -144,75 +144,98 @@ export function RoomShowcase() {
           )
         })
 
-        // 4. Person 1 — 3-part spotlight (Left: First Name -> Middle: Photo -> Right: Last Name), one by one
+        // 4. Person 1 — 3-part spotlight sweeping left-to-right: First Name -> Photo -> Last Name
         if (p1First) {
-          tl.fromTo(p1First, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.34)
-            .to(p1First, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.385)
+          tl.fromTo(
+            p1First,
+            { opacity: 0, maskPosition: '100% 0%' },
+            { opacity: 1, maskPosition: '50% 0%', duration: 0.025, ease: 'power1.out' },
+            0.34
+          ).to(p1First, { opacity: 0, maskPosition: '0% 0%', duration: 0.025, ease: 'power1.in' }, 0.37)
         }
         if (p1Mid) {
-          tl.fromTo(p1Mid, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.39)
-            .to(p1Mid, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.435)
+          tl.fromTo(
+            p1Mid,
+            { opacity: 0, maskPosition: '100% 0%' },
+            { opacity: 1, maskPosition: '50% 0%', duration: 0.025, ease: 'power1.out' },
+            0.395
+          ).to(p1Mid, { opacity: 0, maskPosition: '0% 0%', duration: 0.025, ease: 'power1.in' }, 0.425)
         }
         if (p1Last) {
-          tl.fromTo(p1Last, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.44)
-            .to(p1Last, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.485)
+          tl.fromTo(
+            p1Last,
+            { opacity: 0, maskPosition: '100% 0%' },
+            { opacity: 1, maskPosition: '50% 0%', duration: 0.025, ease: 'power1.out' },
+            0.45
+          ).to(p1Last, { opacity: 0, maskPosition: '0% 0%', duration: 0.025, ease: 'power1.in' }, 0.48)
         }
 
-        // 5. Person 1 — Full-screen slide-up: slower photo, faster big name bottom-left + info right
+        // 5. Person 1 — Full-screen slide-up: slower photo from further below, double-speed text scrolling past, fade to black as paragraph leaves
         if (p1FullStage) {
-          tl.fromTo(p1FullStage, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.505)
+          tl.fromTo(p1FullStage, { opacity: 0 }, { opacity: 1, duration: 0.065, ease: 'power2.out' }, 0.505)
+            .to(p1FullStage, { opacity: 0, duration: 0.055, ease: 'power2.in' }, 0.615)
         }
         if (p1FullPhoto) {
           tl.fromTo(
             p1FullPhoto,
-            { yPercent: 18 },
-            { yPercent: 0, duration: 0.14, ease: 'none' },
+            { yPercent: 72 },
+            { yPercent: 4, duration: 0.045, ease: 'power3.out' },
             0.505
-          )
+          ).to(p1FullPhoto, { yPercent: -16, duration: 0.12, ease: 'none' }, 0.55)
         }
         if (p1FullText) {
           tl.fromTo(
             p1FullText,
-            { yPercent: 42 },
-            { yPercent: -6, duration: 0.14, ease: 'none' },
+            { yPercent: 110 },
+            { yPercent: -70, duration: 0.165, ease: 'none' },
             0.505
           )
         }
-        if (p1FullStage) {
-          tl.to(p1FullStage, { opacity: 0, duration: 0.03, ease: 'power2.in' }, 0.65)
-        }
 
-        // 6. Person 2 — 3-part spotlight (Left: First Name -> Middle: Photo -> Right: Last Name), one by one
+        // 6. Person 2 — 3-part spotlight sweeping left-to-right: First Name -> Photo -> Last Name
         if (p2First) {
-          tl.fromTo(p2First, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.685)
-            .to(p2First, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.73)
+          tl.fromTo(
+            p2First,
+            { opacity: 0, maskPosition: '100% 0%' },
+            { opacity: 1, maskPosition: '50% 0%', duration: 0.025, ease: 'power1.out' },
+            0.685
+          ).to(p2First, { opacity: 0, maskPosition: '0% 0%', duration: 0.025, ease: 'power1.in' }, 0.715)
         }
         if (p2Mid) {
-          tl.fromTo(p2Mid, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.735)
-            .to(p2Mid, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.78)
+          tl.fromTo(
+            p2Mid,
+            { opacity: 0, maskPosition: '100% 0%' },
+            { opacity: 1, maskPosition: '50% 0%', duration: 0.025, ease: 'power1.out' },
+            0.74
+          ).to(p2Mid, { opacity: 0, maskPosition: '0% 0%', duration: 0.025, ease: 'power1.in' }, 0.77)
         }
         if (p2Last) {
-          tl.fromTo(p2Last, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.785)
-            .to(p2Last, { opacity: 0, duration: 0.025, ease: 'power2.in' }, 0.83)
+          tl.fromTo(
+            p2Last,
+            { opacity: 0, maskPosition: '100% 0%' },
+            { opacity: 1, maskPosition: '50% 0%', duration: 0.025, ease: 'power1.out' },
+            0.795
+          ).to(p2Last, { opacity: 0, maskPosition: '0% 0%', duration: 0.025, ease: 'power1.in' }, 0.825)
         }
 
-        // 7. Person 2 — Full-screen slide-up: slower photo, faster big name bottom-left + info right
+        // 7. Person 2 — Full-screen slide-up: identical slower photo from below, double-speed text scrolling past, fade to black as paragraph leaves
         if (p2FullStage) {
-          tl.fromTo(p2FullStage, { opacity: 0 }, { opacity: 1, duration: 0.03, ease: 'power2.out' }, 0.85)
+          tl.fromTo(p2FullStage, { opacity: 0 }, { opacity: 1, duration: 0.06, ease: 'power2.out' }, 0.85)
+            .to(p2FullStage, { opacity: 0, duration: 0.05, ease: 'power2.in' }, 0.95)
         }
         if (p2FullPhoto) {
           tl.fromTo(
             p2FullPhoto,
-            { yPercent: 18 },
-            { yPercent: 0, duration: 0.14, ease: 'none' },
+            { yPercent: 72 },
+            { yPercent: 4, duration: 0.04, ease: 'power3.out' },
             0.85
-          )
+          ).to(p2FullPhoto, { yPercent: -16, duration: 0.11, ease: 'none' }, 0.89)
         }
         if (p2FullText) {
           tl.fromTo(
             p2FullText,
-            { yPercent: 42 },
-            { yPercent: -6, duration: 0.14, ease: 'none' },
+            { yPercent: 110 },
+            { yPercent: -70, duration: 0.15, ease: 'none' },
             0.85
           )
         }

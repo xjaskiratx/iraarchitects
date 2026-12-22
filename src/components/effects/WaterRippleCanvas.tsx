@@ -183,6 +183,11 @@ export function WaterRippleCanvas({ video, origin, onWhiteReached }: WaterRipple
     let rafId = 0
     let notified = false
 
+    // Ensure video keeps playing smoothly without any pause on click
+    if (video.paused && !video.ended) {
+      void video.play().catch(() => {})
+    }
+
     const render = (now: number) => {
       const elapsedSec = (now - startTime) / 1000
 

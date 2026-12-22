@@ -62,3 +62,31 @@ body {
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
+
+/* Soft-feathered left-to-right spotlight sweep (100% = hidden, 50% = lit, 0% = swept out L->R) */
+.swoosh-ltr-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 34%,
+    black 46%,
+    black 54%,
+    transparent 66%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 34%,
+    black 46%,
+    black 54%,
+    transparent 66%,
+    transparent 100%
+  );
+  -webkit-mask-size: 360% 100%;
+  mask-size: 360% 100%;
+  -webkit-mask-position: 100% 0%;
+  mask-position: 100% 0%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}

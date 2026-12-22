@@ -4,6 +4,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { WaterRippleCanvas } from '@/components/effects/WaterRippleCanvas'
 import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider'
 import { HeroIntro, type RippleOrigin } from '@/components/sections/HeroIntro'
+import { ProjectsShowcase } from '@/components/sections/ProjectsShowcase'
 import { RoomShowcase } from '@/components/sections/RoomShowcase'
 
 type TransitionPhase = 'idle' | 'rippling' | 'revealing' | 'entered'
@@ -39,8 +40,13 @@ function HomePage() {
         <HeroIntro onEnter={handleEnter} isTransitioning={phase === 'rippling'} />
       )}
 
-      {/* Room showcase + dimming finale rendered once screen has washed to white */}
-      {(phase === 'revealing' || phase === 'entered') && <RoomShowcase />}
+      {/* Room showcase + dimming finale + projects rendered once screen has washed to white */}
+      {(phase === 'revealing' || phase === 'entered') && (
+        <>
+          <RoomShowcase />
+          <ProjectsShowcase />
+        </>
+      )}
 
       {/* Real-time WebGL water ripple refraction on the live video -> fade to white */}
       {phase === 'rippling' && rippleOrigin && !prefersReducedMotion && (

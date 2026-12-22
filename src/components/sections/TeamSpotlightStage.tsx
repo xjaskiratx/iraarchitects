@@ -47,13 +47,13 @@ export function TeamSpotlightStage() {
 
       {/* Person 1 — 3-Part Spotlight: Left (First Name) | Middle (Picture) | Right (Last Name) */}
       <div className="absolute inset-0 grid grid-cols-1 items-center px-6 md:grid-cols-3 md:px-12">
-        <div className="p1-first-name flex items-center justify-center opacity-0 md:justify-start md:pl-8">
+        <div className="p1-first-name swoosh-ltr-mask flex items-center justify-center opacity-0 md:justify-start md:pl-8">
           <span className="bronze-gold-text text-5xl font-light uppercase tracking-tight sm:text-6xl lg:text-7xl">
             Arjun
           </span>
         </div>
 
-        <div className="p1-mid-photo flex items-center justify-center opacity-0">
+        <div className="p1-mid-photo swoosh-ltr-mask flex items-center justify-center opacity-0">
           <div
             className="relative h-[68vh] w-full max-w-sm overflow-hidden md:h-[78vh]"
             style={{
@@ -73,7 +73,7 @@ export function TeamSpotlightStage() {
           </div>
         </div>
 
-        <div className="p1-last-name flex items-center justify-center opacity-0 md:justify-end md:pr-8">
+        <div className="p1-last-name swoosh-ltr-mask flex items-center justify-center opacity-0 md:justify-end md:pr-8">
           <span className="bronze-gold-text text-5xl font-light uppercase tracking-tight sm:text-6xl lg:text-7xl">
             Mehta
           </span>
@@ -106,7 +106,7 @@ export function TeamSpotlightStage() {
             </h3>
           </div>
 
-          <div className="space-y-4 md:col-span-6 md:pl-8">
+          <div className="space-y-4 md:col-span-6 md:border-l md:border-white/20 md:pl-10">
             <p className="text-base font-light leading-relaxed text-[var(--arch-ivory)]/90 md:text-lg">
               For over a decade, Arjun has approached architecture as quiet choreography—shaping
               daylight, raw stone, and timber so every threshold feels inevitable rather than
@@ -123,13 +123,13 @@ export function TeamSpotlightStage() {
 
       {/* Person 2 — 3-Part Spotlight: Left (First Name) | Middle (Picture) | Right (Last Name) */}
       <div className="absolute inset-0 grid grid-cols-1 items-center px-6 md:grid-cols-3 md:px-12">
-        <div className="p2-first-name flex items-center justify-center opacity-0 md:justify-start md:pl-8">
+        <div className="p2-first-name swoosh-ltr-mask flex items-center justify-center opacity-0 md:justify-start md:pl-8">
           <span className="bronze-gold-text text-5xl font-light uppercase tracking-tight sm:text-6xl lg:text-7xl">
             Ira
           </span>
         </div>
 
-        <div className="p2-mid-photo flex items-center justify-center opacity-0">
+        <div className="p2-mid-photo swoosh-ltr-mask flex items-center justify-center opacity-0">
           <div
             className="relative h-[68vh] w-full max-w-sm overflow-hidden md:h-[78vh]"
             style={{
@@ -149,14 +149,14 @@ export function TeamSpotlightStage() {
           </div>
         </div>
 
-        <div className="p2-last-name flex items-center justify-center opacity-0 md:justify-end md:pr-8">
+        <div className="p2-last-name swoosh-ltr-mask flex items-center justify-center opacity-0 md:justify-end md:pr-8">
           <span className="bronze-gold-text text-5xl font-light uppercase tracking-tight sm:text-6xl lg:text-7xl">
             Kapoor
           </span>
         </div>
       </div>
 
-      {/* Person 2 — Full-Screen Slide-Up (Slower Photo, Faster Big Name Bottom-Left + Info Right) */}
+      {/* Person 2 — Full-Screen Slide-Up (Reversed: Info Left, Big Name Bottom-Right) */}
       <div className="p2-full-stage absolute inset-0 overflow-hidden opacity-0">
         <div className="p2-full-photo absolute inset-0 will-change-transform">
           <img
@@ -173,16 +173,7 @@ export function TeamSpotlightStage() {
         </div>
 
         <div className="p2-full-text relative z-10 grid h-full grid-cols-1 items-end gap-8 px-6 pb-12 will-change-transform md:grid-cols-12 md:px-12 md:pb-14">
-          <div className="md:col-span-6">
-            <p className="text-xs uppercase tracking-[0.28em] text-[#b8793b]">
-              Design Director &amp; Co-Founder
-            </p>
-            <h3 className="bronze-gold-text mt-2 text-5xl font-light uppercase leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
-              Ira Kapoor
-            </h3>
-          </div>
-
-          <div className="space-y-4 md:col-span-6 md:pl-8">
+          <div className="order-2 space-y-4 md:order-1 md:col-span-6 md:pr-8">
             <p className="text-base font-light leading-relaxed text-[var(--arch-ivory)]/90 md:text-lg">
               Ira directs the studio’s interior architecture and material curation, translating
               structural clarity into tactile, deeply livable environments.
@@ -191,6 +182,15 @@ export function TeamSpotlightStage() {
               With a focus on bespoke joinery, natural patinas, and quiet spatial proportion, her
               work ensures every room carries warmth, stillness, and enduring character.
             </p>
+          </div>
+
+          <div className="order-1 md:order-2 md:col-span-6 md:border-l md:border-white/20 md:pl-10">
+            <p className="text-xs uppercase tracking-[0.28em] text-[#b8793b]">
+              Design Director &amp; Co-Founder
+            </p>
+            <h3 className="bronze-gold-text mt-2 text-5xl font-light uppercase leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
+              Ira Kapoor
+            </h3>
           </div>
         </div>
       </div>
