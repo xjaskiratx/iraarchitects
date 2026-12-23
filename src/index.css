@@ -6,6 +6,8 @@
   --arch-charcoal: #141413;
   --arch-muted: #6b6861;
   --arch-border: rgba(20, 20, 19, 0.12);
+  --arch-wine: #6b1d2f;
+  --arch-wine-light: #8a263d;
 }
 
 html {
@@ -63,6 +65,82 @@ body {
   mask-repeat: no-repeat;
 }
 
+/* Hide scrollbars cleanly while keeping scroll/swipe functional */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Diagonal metallic light shine sweep for award tiles & architect names */
+.shine-overlay {
+  background: linear-gradient(
+    118deg,
+    transparent 26%,
+    rgba(255, 240, 206, 0.34) 48%,
+    rgba(255, 248, 232, 0.5) 50%,
+    rgba(255, 240, 206, 0.22) 52%,
+    transparent 74%
+  );
+  transform: translate3d(-120%, -120%, 0);
+}
+
+.shine-overlay-active {
+  animation: diagonal-shine-sweep 0.9s cubic-bezier(0.25, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes diagonal-shine-sweep {
+  0% {
+    transform: translate3d(-120%, -120%, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(120%, 120%, 0);
+    opacity: 0;
+  }
+}
+
+.name-shine-sweep {
+  background-image: linear-gradient(
+    118deg,
+    #4c280d 0%,
+    #864e20 20%,
+    #b8793b 36%,
+    #e2b076 46%,
+    #fff4dc 50%,
+    #e2b076 54%,
+    #b8793b 66%,
+    #864e20 82%,
+    #4c280d 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.name-shine-active {
+  animation: name-light-strike 0.85s cubic-bezier(0.25, 0.8, 0.3, 1) forwards;
+}
+
+@keyframes name-light-strike {
+  0% {
+    background-position: 100% 0%;
+  }
+  100% {
+    background-position: 0% 0%;
+  }
+}
+
 /* Soft-feathered left-to-right spotlight sweep (100% = hidden, 50% = lit, 0% = swept out L->R) */
 .swoosh-ltr-mask {
   -webkit-mask-image: linear-gradient(
@@ -87,6 +165,30 @@ body {
   mask-size: 360% 100%;
   -webkit-mask-position: 100% 0%;
   mask-position: 100% 0%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* Soft-feathered bottom-to-top spotlight sweep (0% 0% = hidden, 0% 100% = fully lit bottom-to-top) */
+.swoosh-btt-mask {
+  -webkit-mask-image: linear-gradient(
+    to top,
+    black 0%,
+    black 44%,
+    transparent 58%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    black 0%,
+    black 44%,
+    transparent 58%,
+    transparent 100%
+  );
+  -webkit-mask-size: 100% 260%;
+  mask-size: 100% 260%;
+  -webkit-mask-position: 0% 0%;
+  mask-position: 0% 0%;
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
