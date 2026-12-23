@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowUpRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
 import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 import { localProjects } from '@/data/studioData'
 import type { Project } from '@/types/architecture'
@@ -19,8 +19,10 @@ function ExpandedProjectModal({
   onClose: () => void
 }) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
+  const carouselRef = useRef<HTMLDivElement | null>(null)
+  const [activeSlide, setActiveSlide] = useState(0)
+  const slides = [project.heroMedia, ...project.gallery]
   const { scrollYProgress } = useScroll({ container: scrollContainerRef })
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.2])
   const textY = useTransform(scrollYProgress, [0, 1], [0, -80])
 
   useEffect(() => {
@@ -30,6 +32,73 @@ function ExpandedProjectModal({
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [onClose])
+
+  // Horizontal scroll scrub on incoming/outgoing carousel slides
+  useEffect(() => {
+    const scroller = carouselRef.current
+    if (!scroller) return
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) return
+
+    const ctx = gsap.context(() => {
+      const frames = gsap.utils.toArray<HTMLElement>('.modal-gallery-frame', scroller)
+      frames.forEach((frame, idx) => {
+        const img = frame.querySelector<HTMLElement>('.modal-gallery-img')
+        if (!img) return
+
+        if (idx > 0) {
+          gsap.fromTo(
+            img,
+            { scale: 1.16 },
+            {
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: frame,
+                scroller,
+                horizontal: true,
+                start: 'left right',
+                end: 'left left',
+                scrub: true,
+              },
+            }
+          )
+        }
+
+        gsap.to(img, {
+          xPercent: 10,
+          opacity: 0.72,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: frame,
+            scroller,
+            horizontal: true,
+            start: 'left left',
+            end: 'right left',
+            scrub: true,
+          },
+        })
+      })
+    }, scroller)
+
+    return () => ctx.revert()
+  }, [project])
+
+  const scrollToSlide = (index: number) => {
+    const el = carouselRef.current
+    if (!el) return
+    const clamped = Math.max(0, Math.min(slides.length - 1, index))
+    el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' })
+    setActiveSlide(clamped)
+  }
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current
+    if (!el || el.clientWidth === 0) return
+    const idx = Math.round(el.scrollLeft / el.clientWidth)
+    if (idx !== activeSlide) setActiveSlide(idx)
+  }
 
   return (
     <motion.div
@@ -44,57 +113,111 @@ function ExpandedProjectModal({
       transition={{ duration: 0.35, ease: 'easeOut' }}
       className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#e8dfd1] text-[#181715]"
     >
-      {/* Top close bar */}
-      <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-5 md:px-12">
-        <span className="rounded-full bg-black/50 px-3.5 py-1.5 text-xs uppercase tracking-[0.26em] text-[#f6f4ef] backdrop-blur-md">
-          {project.category} — {project.year}
-        </span>
+      {/* Close button outside the picture, right-aligned to the picture edge (top/bottom = half of side margin) */}
+      <div className="flex items-center justify-end px-6 py-3 md:px-12 md:py-6">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close project"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/50 bg-black/65 text-[#f6f4ef] shadow-lg backdrop-blur-md transition-colors hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/50 bg-black/65 text-[#f6f4ef] shadow-lg backdrop-blur-md transition-colors hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Expanded hero photo with scroll-driven zoom-in */}
-      <div className="relative -mt-20 h-[80vh] w-full overflow-hidden">
-        <motion.div
-          layoutId={`project-media-${project.id}`}
-          style={{ scale: imageScale }}
-          className="h-full w-full will-change-transform"
-        >
-          <img
-            src={project.heroMedia.src}
-            alt={project.heroMedia.alt}
-            width={project.heroMedia.width}
-            height={project.heroMedia.height}
-            className="h-full w-full object-cover"
-          />
-        </motion.div>
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25"
-        />
+      {/* Horizontal photo carousel aligned with the close button above */}
+      <div className="relative px-6 md:px-12">
+        <div className="relative h-[72vh] w-full overflow-hidden">
+          <div
+            ref={carouselRef}
+            onScroll={handleCarouselScroll}
+            data-lenis-prevent
+            className="no-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+          >
+            {slides.map((asset, idx) => (
+              <figure
+                key={asset.id}
+                className="modal-gallery-frame relative h-full w-full shrink-0 snap-start overflow-hidden bg-[#d8cebe]"
+              >
+                {idx === 0 ? (
+                  <motion.div
+                    layoutId={`project-media-${project.id}`}
+                    className="modal-gallery-img h-full w-full will-change-transform"
+                  >
+                    <img
+                      src={asset.src}
+                      alt={asset.alt}
+                      width={asset.width}
+                      height={asset.height}
+                      className="h-full w-full object-cover"
+                    />
+                  </motion.div>
+                ) : (
+                  <img
+                    src={asset.src}
+                    alt={asset.alt}
+                    width={asset.width}
+                    height={asset.height}
+                    loading="lazy"
+                    className="modal-gallery-img h-full w-full object-cover will-change-transform"
+                  />
+                )}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20"
+                />
+              </figure>
+            ))}
+          </div>
+
+          {/* Big golden slide counter with no background */}
+          {slides.length > 1 && (
+            <span className="bronze-gold-text pointer-events-none absolute bottom-5 left-6 z-20 text-3xl font-light tracking-tight md:text-5xl">
+              0{activeSlide + 1} / 0{slides.length}
+            </span>
+          )}
+
+          {/* Side arrows centered vertically on left and right edges */}
+          {slides.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => scrollToSlide(activeSlide - 1)}
+                disabled={activeSlide === 0}
+                aria-label="Previous project photo"
+                className="absolute left-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/60 text-[#f6f4ef] backdrop-blur-md transition-colors hover:bg-black/85 disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSlide(activeSlide + 1)}
+                disabled={activeSlide === slides.length - 1}
+                aria-label="Next project photo"
+                className="absolute right-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/60 text-[#f6f4ef] backdrop-blur-md transition-colors hover:bg-black/85 disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
-      {/* Parallaxed project narrative (with generous scroll room) */}
+      {/* Parallaxed project narrative below the top photo carousel — centered divider, equal spaces all around */}
       <motion.div
         style={{ y: textY }}
-        className="mx-auto grid min-h-[65vh] max-w-6xl gap-10 px-6 py-20 will-change-transform md:grid-cols-12 md:px-12 md:py-28"
+        className="grid w-full grid-cols-1 items-start gap-8 px-6 py-12 will-change-transform md:grid-cols-2 md:gap-0 md:px-12 md:py-16"
       >
-        <div className="md:col-span-6">
-          <p className="text-xs uppercase tracking-[0.24em] text-[#7a6b57]">
+        <div className="flex flex-col items-start p-0 text-left md:pr-6">
+          <p className="text-xs leading-none uppercase tracking-[0.24em] text-[#7a6b57]">
             {project.location} — {project.year}
           </p>
-          <h3 className="mt-3 text-4xl font-light tracking-tight md:text-6xl">
+          <h3 className="mt-2 text-4xl font-light leading-[0.9] tracking-tight md:text-6xl">
             {project.title}
           </h3>
         </div>
 
-        <div className="space-y-6 md:col-span-6 md:border-l md:border-[#181715]/15 md:pl-10">
+        <div className="space-y-4 p-0 text-justify md:border-l md:border-[#181715]/15 md:pl-6">
           <p className="text-lg font-light leading-relaxed text-[#181715]/90">
             {project.summary}
           </p>
@@ -102,14 +225,10 @@ function ExpandedProjectModal({
             Every material junction was detailed to age gracefully—balancing natural daylight,
             cross-ventilation, and quiet spatial proportions tailored to its site.
           </p>
-          <p className="text-sm font-light leading-relaxed text-[#181715]/70">
-            From structural framing to bespoke millwork, the spatial sequence choreographs stillness,
-            shadow, and tactile warmth across every threshold.
-          </p>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-2 border-b border-[#181715]/40 pb-1 text-xs uppercase tracking-[0.22em] text-[#181715] transition-opacity hover:opacity-70"
+            className="inline-flex cursor-pointer items-center gap-2 border-b border-[#181715]/40 pb-1 text-xs uppercase tracking-[0.22em] text-[#181715] transition-opacity hover:opacity-70"
           >
             Back to all projects
           </button>
@@ -285,9 +404,9 @@ export function ProjectsShowcase() {
         if (titleScrub.length > 0) {
           gsap.fromTo(
             titleScrub,
-            { y: 44 },
+            { y: 18 },
             {
-              y: -44,
+              y: -18,
               ease: 'none',
               scrollTrigger: {
                 trigger: card,
@@ -306,8 +425,10 @@ export function ProjectsShowcase() {
         hideAllContent()
       }
 
-      // Fade both the dimmed Room 5 backdrop and #projects simultaneously so there is zero boundary line
-      const bgTargets = dimLayer ? [section, dimLayer] : section
+      // Fade #rooms (the finale track & dimmed layer) + #projects together early & quickly (no seam, no delay)
+      const roomsEl = document.getElementById('rooms')
+      const bgTargets = [section, roomsEl, dimLayer].filter(Boolean) as HTMLElement[]
+
       gsap.fromTo(
         bgTargets,
         { backgroundColor: '#050504' },
@@ -316,8 +437,8 @@ export function ProjectsShowcase() {
           ease: 'none',
           scrollTrigger: {
             trigger: section,
-            start: 'top 45%',
-            end: 'top 10%',
+            start: 'top 80%',
+            end: 'top 45%',
             scrub: true,
             onLeave: triggerBeigeContentReveal,
             onEnterBack: resetOnScrollBack,
@@ -385,7 +506,7 @@ export function ProjectsShowcase() {
                     <button
                       type="button"
                       onClick={() => setSelectedProject(project)}
-                      className="block w-full text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#181715]"
+                      className="block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#181715]"
                     >
                       <motion.div
                         layoutId={`project-media-${project.id}`}
@@ -404,11 +525,13 @@ export function ProjectsShowcase() {
                           />
                         </div>
 
-                        {/* Strong default bottom-edge vignette; fades away on hover */}
+                        {/* Strong default bottom-edge vignette; inner element handles hover fade cleanly without GSAP inline opacity conflict */}
                         <div
                           aria-hidden="true"
-                          className="project-card-vignette pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/85 via-black/40 to-transparent opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-0"
-                        />
+                          className="project-card-vignette pointer-events-none absolute inset-x-0 bottom-0 h-2/3 opacity-0"
+                        >
+                          <div className="h-full w-full bg-gradient-to-t from-black/60 via-black/22 to-transparent opacity-100 transition-opacity duration-500 ease-out group-hover:opacity-0" />
+                        </div>
                       </motion.div>
 
                       <div className="project-card-meta mt-5 flex items-start justify-between gap-4 opacity-0">
@@ -420,7 +543,7 @@ export function ProjectsShowcase() {
                             {project.location} · {project.year}
                           </p>
                         </div>
-                        <span className="project-card-title-scrub inline-flex items-center gap-1 pt-1 text-[11px] uppercase tracking-[0.2em] text-[#181715]/70 transition-transform duration-300 will-change-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                        <span className="project-card-title-scrub inline-flex items-center gap-1 pt-1 text-[11px] uppercase tracking-[0.2em] text-[#6b1d2f] transition-transform duration-300 will-change-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                           View
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </span>

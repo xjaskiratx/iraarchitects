@@ -116,7 +116,11 @@ export const localProjects: Project[] = [
       width: 1280,
       height: 984,
     },
-    gallery: [],
+    gallery: [
+      { id: 'cp-2', kind: 'image', src: '/media/images/landscape1.jpeg', alt: 'Courtyard living pavilion', width: 1280, height: 913 },
+      { id: 'cp-3', kind: 'image', src: '/media/images/landscape2.jpeg', alt: 'Shaded dining court', width: 1280, height: 913 },
+      { id: 'cp-4', kind: 'image', src: '/media/images/landscape4.jpeg', alt: 'Timber suite detail', width: 1280, height: 913 },
+    ],
     featured: true,
   },
   {
@@ -136,7 +140,11 @@ export const localProjects: Project[] = [
       width: 1280,
       height: 913,
     },
-    gallery: [],
+    gallery: [
+      { id: 'ma-2', kind: 'image', src: '/media/images/landscape3.jpeg', alt: 'Stone counter and cabinetry', width: 1280, height: 852 },
+      { id: 'ma-3', kind: 'image', src: '/media/images/landscape5.jpeg', alt: 'Acoustic oak lounge', width: 1280, height: 984 },
+      { id: 'ma-4', kind: 'image', src: '/media/images/landscape9.jpeg', alt: 'Honed travertine gallery', width: 1280, height: 853 },
+    ],
     featured: true,
   },
   {
@@ -156,7 +164,11 @@ export const localProjects: Project[] = [
       width: 1280,
       height: 800,
     },
-    gallery: [],
+    gallery: [
+      { id: 'vh-2', kind: 'image', src: '/media/images/landscape2.jpeg', alt: 'Veranda dining threshold', width: 1280, height: 913 },
+      { id: 'vh-3', kind: 'image', src: '/media/images/landscape6.jpeg', alt: 'Monsoon garden lounge', width: 1280, height: 984 },
+      { id: 'vh-4', kind: 'image', src: '/media/images/landscape1.jpeg', alt: 'Timber soffit living room', width: 1280, height: 913 },
+    ],
     featured: true,
   },
   {
@@ -176,7 +188,11 @@ export const localProjects: Project[] = [
       width: 1280,
       height: 853,
     },
-    gallery: [],
+    gallery: [
+      { id: 'ss-2', kind: 'image', src: '/media/images/landscape7.jpeg', alt: 'Travertine suite', width: 1280, height: 913 },
+      { id: 'ss-3', kind: 'image', src: '/media/images/landscape3.jpeg', alt: 'Marble culinary atelier', width: 1280, height: 852 },
+      { id: 'ss-4', kind: 'image', src: '/media/images/landscape5.jpeg', alt: 'Evening reading room', width: 1280, height: 984 },
+    ],
     featured: true,
   },
   {
@@ -196,7 +212,11 @@ export const localProjects: Project[] = [
       width: 1280,
       height: 913,
     },
-    gallery: [],
+    gallery: [
+      { id: 'vhz-2', kind: 'image', src: '/media/images/landscape8.jpeg', alt: 'Sea-facing dining', width: 1280, height: 800 },
+      { id: 'vhz-3', kind: 'image', src: '/media/images/landscape4.jpeg', alt: 'Primary suite', width: 1280, height: 913 },
+      { id: 'vhz-4', kind: 'image', src: '/media/images/landscape6.jpeg', alt: 'Coastal lounge', width: 1280, height: 984 },
+    ],
   },
   {
     id: 'proj-06',
@@ -215,7 +235,11 @@ export const localProjects: Project[] = [
       width: 1280,
       height: 913,
     },
-    gallery: [],
+    gallery: [
+      { id: 'cs-2', kind: 'image', src: '/media/images/landscape9.jpeg', alt: 'Sandstone gallery', width: 1280, height: 853 },
+      { id: 'cs-3', kind: 'image', src: '/media/images/landscape4.jpeg', alt: 'Guest suite', width: 1280, height: 913 },
+      { id: 'cs-4', kind: 'image', src: '/media/images/landscape7.jpeg', alt: 'Courtyard suite', width: 1280, height: 913 },
+    ],
   },
 ]
 
