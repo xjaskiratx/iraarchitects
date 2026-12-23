@@ -1,0 +1,295 @@
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
+
+gsap.registerPlugin(ScrollTrigger)
+
+interface StatItem {
+  id: string
+  finalValue: string
+  label: string
+}
+
+interface RecognitionItem {
+  id: string
+  publication: string
+  year: string
+  title: string
+  detail: string
+}
+
+const STATS: StatItem[] = [
+  { id: 'stat-1', finalValue: '48+', label: 'Completed Spaces' },
+  { id: 'stat-2', finalValue: '12', label: 'Years of Practice' },
+  { id: 'stat-3', finalValue: '140K', label: 'Sq. Ft. Crafted' },
+]
+
+const RECOGNITIONS: RecognitionItem[] = [
+  {
+    id: 'rec-1',
+    publication: 'Architectural Digest',
+    year: '2025',
+    title: 'AD100 — Emerging Architecture & Interiors',
+    detail:
+      'Recognized among the most influential practices redefining contemporary residential architecture across India.',
+  },
+  {
+    id: 'rec-2',
+    publication: 'Elle Decor India',
+    year: '2024',
+    title: 'Best Residential Spatial Design',
+    detail:
+      'Honored for calm daylight choreography, bespoke joinery, and seamless indoor-outdoor thresholds.',
+  },
+  {
+    id: 'rec-3',
+    publication: 'Wallpaper*',
+    year: '2024',
+    title: 'Architects’ Directory Feature',
+    detail:
+      'Featured for disciplined modernist geometry grounded in regional stone, timber, and lime plaster.',
+  },
+  {
+    id: 'rec-4',
+    publication: 'IIA National Awards',
+    year: '2023',
+    title: 'Commendation — Material Craftsmanship',
+    detail:
+      'Awarded for precision detailing and enduring material honesty across coastal and urban projects.',
+  },
+]
+
+export function StatsSection() {
+  const sectionRef = useRef<HTMLElement | null>(null)
+  const [shineTriggered, setShineTriggered] = useState(false)
+  const [selectedAward, setSelectedAward] = useState<RecognitionItem | null>(null)
+  const [modalShine, setModalShine] = useState(false)
+  const { lockScroll, unlockScroll } = useSmoothScroll()
+
+  useEffect(() => {
+    if (!selectedAward) return undefined
+    lockScroll()
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSelectedAward(null)
+    }
+    window.addEventListener('keydown', onKeyDown)
+
+    const shineTimer = window.setTimeout(() => setModalShine(true), 280)
+
+    return () => {
+      window.clearTimeout(shineTimer)
+      window.removeEventListener('keydown', onKeyDown)
+      setModalShine(false)
+      unlockScroll()
+    }
+  }, [selectedAward, lockScroll, unlockScroll])
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) return
+
+    const ctx = gsap.context(() => {
+      const projectsEl = document.getElementById('projects')
+      const bgTargets = projectsEl ? [projectsEl, section] : section
+      const spotlights = gsap.utils.toArray<HTMLElement>('.stat-spotlight', section)
+      const statWraps = gsap.utils.toArray<HTMLElement>('.stat-swap-wrap', section)
+      const awardTiles = gsap.utils.toArray<HTMLElement>('.award-tile', section)
+
+      gsap.set(spotlights, { autoAlpha: 0, maskPosition: '0% 0%' })
+      gsap.set(statWraps, { rotateY: 0, autoAlpha: 1 })
+      gsap.set(awardTiles, { autoAlpha: 0, rotateY: -45 })
+
+      // 1. Seamless beige (#e8dfd1) -> black (#050504) fade
+      gsap.fromTo(
+        bgTargets,
+        { backgroundColor: '#e8dfd1' },
+        {
+          backgroundColor: '#050504',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 65%',
+            end: 'top 15%',
+            scrub: true,
+          },
+        }
+      )
+
+      // 2. Single reversible timeline (40% shorter scroll before stats rotate & fade)
+      let hasShined = false
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 25%',
+          end: 'bottom bottom',
+          scrub: true,
+          onUpdate: (self) => {
+            if (self.progress >= 0.68 && !hasShined) {
+              hasShined = true
+              setShineTriggered(true)
+            } else if (self.progress < 0.55 && hasShined) {
+              hasShined = false
+              setShineTriggered(false)
+            }
+          },
+        },
+      })
+
+      spotlights.forEach((el, idx) => {
+        tl.fromTo(
+          el,
+          { autoAlpha: 0, maskPosition: '0% 0%' },
+          { autoAlpha: 1, maskPosition: '0% 100%', duration: 0.08, ease: 'power1.out' },
+          idx * 0.04
+        )
+      })
+
+      // Stats rotate 45deg and fade out 40% earlier
+      tl.to(
+        statWraps,
+        {
+          rotateY: 45,
+          autoAlpha: 0,
+          stagger: 0.025,
+          duration: 0.14,
+          ease: 'power2.in',
+        },
+        0.2
+      )
+
+      // 4 Award tiles rotate & fade in
+      tl.fromTo(
+        awardTiles,
+        { rotateY: -45, autoAlpha: 0 },
+        {
+          rotateY: 0,
+          autoAlpha: 1,
+          stagger: 0.045,
+          duration: 0.16,
+          ease: 'power2.out',
+        },
+        0.38
+      )
+
+      // Hold while diagonal shine runs across all 4 tiles before scrolling past
+      tl.to({}, { duration: 0.32 }, 0.68)
+    }, section)
+
+    return () => ctx.revert()
+  }, [])
+
+  return (
+    <section
+      id="stats"
+      ref={sectionRef}
+      aria-label="Studio figures and recognition"
+      className="relative z-30 h-[210vh] w-full bg-[#e8dfd1] text-[var(--arch-ivory)]"
+    >
+      <div
+        className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden px-6 md:px-12"
+        style={{ perspective: '1000px' }}
+      >
+        {/* Stats grid */}
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-16 md:grid-cols-3 md:gap-10">
+          {STATS.map((stat) => (
+            <div
+              key={stat.id}
+              className="stat-swap-wrap flex flex-col items-center text-center will-change-transform"
+            >
+              <div className="stat-spotlight swoosh-btt-mask flex flex-col items-center text-center">
+                <span className="bronze-gold-text text-6xl font-light tracking-tight sm:text-7xl md:text-8xl">
+                  {stat.finalValue}
+                </span>
+
+                <p className="mt-4 text-xs uppercase tracking-[0.26em] text-[var(--arch-ivory)]/75">
+                  {stat.label}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* 4 Award / Magazine mention tiles (clickable to bring front & center) */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 md:px-12">
+          <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {RECOGNITIONS.map((item, idx) => (
+              <motion.button
+                key={item.id}
+                type="button"
+                layoutId={`award-tile-${item.id}`}
+                onClick={() => setSelectedAward(item)}
+                className="award-tile pointer-events-auto relative flex cursor-pointer flex-col justify-between overflow-hidden border border-white/25 bg-white/[0.07] p-6 text-left transition-colors hover:border-[#b8793b]/70 hover:bg-white/[0.11] will-change-transform md:p-7"
+              >
+                {/* Diagonal shine sweeping through all tiles once shown */}
+                <span
+                  aria-hidden="true"
+                  className={`shine-overlay pointer-events-none absolute inset-0 ${
+                    shineTriggered ? 'shine-overlay-active' : ''
+                  }`}
+                  style={{ animationDelay: `${idx * 90}ms` }}
+                />
+                <div className="relative z-10 flex w-full items-center justify-between text-[11px] uppercase tracking-[0.24em] text-[#b8793b]">
+                  <span>{item.publication}</span>
+                  <span>{item.year}</span>
+                </div>
+                <h3 className="relative z-10 mt-10 text-lg font-light leading-snug text-[var(--arch-ivory)]/90">
+                  {item.title}
+                </h3>
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Centered Award Modal — keeps the other 3 awards visibly blurred behind */}
+      <AnimatePresence>
+        {selectedAward && (
+          <motion.div
+            key="award-backdrop"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            onClick={() => setSelectedAward(null)}
+            className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-black/30 px-6 backdrop-blur-md"
+          >
+            <motion.div
+              layoutId={`award-tile-${selectedAward.id}`}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-xl cursor-default overflow-hidden border border-[#b8793b]/45 bg-[#11100e] p-8 text-[var(--arch-ivory)] shadow-2xl md:p-12"
+            >
+              {/* Diagonal light striking through on arrival */}
+              <span
+                aria-hidden="true"
+                className={`shine-overlay pointer-events-none absolute inset-0 ${
+                  modalShine ? 'shine-overlay-active' : ''
+                }`}
+              />
+              <div className="relative z-10 flex items-center justify-between text-xs uppercase tracking-[0.26em] text-[#b8793b]">
+                <span>{selectedAward.publication}</span>
+                <span>{selectedAward.year}</span>
+              </div>
+              <h3 className="relative z-10 mt-6 text-3xl font-light leading-tight tracking-tight md:text-4xl">
+                {selectedAward.title}
+              </h3>
+              <p className="relative z-10 mt-5 text-sm font-light leading-relaxed text-[var(--arch-ivory)]/75 md:text-base">
+                {selectedAward.detail}
+              </p>
+              <p className="relative z-10 mt-8 text-[11px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/45">
+                Click outside to close
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  )
+}
