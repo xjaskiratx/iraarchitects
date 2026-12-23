@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react'
 
 interface WaterRippleCanvasProps {
   video: HTMLVideoElement | null
-  origin: { x: number; y: number }
+  origin: { x: number; y: number } | null
+  active: boolean
   onWhiteReached: () => void
 }
 
@@ -113,25 +114,54 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string) 
   return shader
 }
 
-export function WaterRippleCanvas({ video, origin, onWhiteReached }: WaterRippleCanvasProps) {
+export function WaterRippleCanvas({
+  video,
+  origin,
+  active,
+  onWhiteReached,
+}: WaterRippleCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
   const onWhiteRef = useRef(onWhiteReached)
+  const originRef = useRef(origin)
+  const activeRef = useRef(active)
+  const videoRef = useRef(video)
+
   useEffect(() => {
     onWhiteRef.current = onWhiteReached
   }, [onWhiteReached])
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas || !video) {
-      const timer = window.setTimeout(() => onWhiteRef.current(), 600)
-      return () => window.clearTimeout(timer)
-    }
+    originRef.current = origin
+  }, [origin])
 
-    const gl = canvas.getContext('webgl', { alpha: false, antialias: true })
-    if (!gl) {
-      const timer = window.setTimeout(() => onWhiteRef.current(), 600)
-      return () => window.clearTimeout(timer)
-    }
+  useEffect(() => {
+    activeRef.current = active
+  }, [active])
+
+  useEffect(() => {
+    videoRef.current = video
+  }, [video])
+
+  // Pre-compile WebGL program once on mount so clicking has zero shader-compile pause
+  const glStateRef = useRef<{
+    gl: WebGLRenderingContext
+    texture: WebGLTexture | null
+    uRes: WebGLUniformLocation | null
+    uOrigin: WebGLUniformLocation | null
+    uTime: WebGLUniformLocation | null
+    uVideoSize: WebGLUniformLocation | null
+  } | null>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const gl = canvas.getContext('webgl', {
+      alpha: false,
+      antialias: false,
+      powerPreference: 'high-performance',
+    })
+    if (!gl) return
 
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER)
     const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER)
@@ -170,36 +200,56 @@ export function WaterRippleCanvas({ video, origin, onWhiteReached }: WaterRipple
     const uTime = gl.getUniformLocation(program, 'u_time')
     const uVideoSize = gl.getUniformLocation(program, 'u_videoSize')
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const resize = () => {
-      canvas.width = Math.floor(window.innerWidth * dpr)
-      canvas.height = Math.floor(window.innerHeight * dpr)
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
       gl.viewport(0, 0, canvas.width, canvas.height)
     }
     resize()
     window.addEventListener('resize', resize)
 
+    glStateRef.current = { gl, texture, uRes, uOrigin, uTime, uVideoSize }
+
+    return () => {
+      window.removeEventListener('resize', resize)
+      glStateRef.current = null
+      gl.deleteTexture(texture)
+      gl.deleteBuffer(buffer)
+      gl.deleteProgram(program)
+      gl.deleteShader(vs)
+      gl.deleteShader(fs)
+    }
+  }, [])
+
+  // Start rendering immediately when active becomes true (zero compile hitch)
+  useEffect(() => {
+    if (!active || !origin) return
+
+    const canvas = canvasRef.current
+    const state = glStateRef.current
+    const currentVideo = videoRef.current
+    if (!canvas || !state || !currentVideo) {
+      const timer = window.setTimeout(() => onWhiteRef.current(), 600)
+      return () => window.clearTimeout(timer)
+    }
+
+    const { gl, texture, uRes, uOrigin, uTime, uVideoSize } = state
     const startTime = performance.now()
     let rafId = 0
     let notified = false
 
-    // Ensure video keeps playing smoothly without any pause on click
-    if (video.paused && !video.ended) {
-      void video.play().catch(() => {})
-    }
-
     const render = (now: number) => {
       const elapsedSec = (now - startTime) / 1000
 
-      if (video.readyState >= 2) {
+      if (currentVideo.readyState >= 2) {
         gl.bindTexture(gl.TEXTURE_2D, texture)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, currentVideo)
       }
 
       gl.uniform2f(uRes, canvas.width, canvas.height)
-      gl.uniform2f(uOrigin, origin.x * dpr, origin.y * dpr)
+      gl.uniform2f(uOrigin, origin.x, origin.y)
       gl.uniform1f(uTime, elapsedSec)
-      gl.uniform2f(uVideoSize, video.videoWidth || 1280, video.videoHeight || 720)
+      gl.uniform2f(uVideoSize, currentVideo.videoWidth || 1280, currentVideo.videoHeight || 720)
 
       gl.drawArrays(gl.TRIANGLES, 0, 6)
 
@@ -213,23 +263,16 @@ export function WaterRippleCanvas({ video, origin, onWhiteReached }: WaterRipple
     }
 
     rafId = requestAnimationFrame(render)
-
-    return () => {
-      cancelAnimationFrame(rafId)
-      window.removeEventListener('resize', resize)
-      gl.deleteTexture(texture)
-      gl.deleteBuffer(buffer)
-      gl.deleteProgram(program)
-      gl.deleteShader(vs)
-      gl.deleteShader(fs)
-    }
-  }, [video, origin])
+    return () => cancelAnimationFrame(rafId)
+  }, [active, origin])
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-20 h-full w-full"
+      className={`pointer-events-none fixed inset-0 z-20 h-full w-full ${
+        active ? 'opacity-100' : 'opacity-0'
+      }`}
     />
   )
 }

@@ -83,9 +83,14 @@ export function HeroIntro({ onEnter, isTransitioning }: HeroIntroProps) {
     const target = e.target as HTMLElement
     if (target.closest('a, button, nav')) return
 
+    const video = videoRef.current
+    if (video && video.paused && !video.ended) {
+      void video.play().catch(() => {})
+    }
+
     const x = e.clientX || window.innerWidth / 2
     const y = e.clientY || window.innerHeight / 2
-    onEnter({ x, y }, videoRef.current)
+    onEnter({ x, y }, video)
   }
 
   const handleEnterButton = (e: MouseEvent<HTMLButtonElement>) => {
