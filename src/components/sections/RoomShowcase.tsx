@@ -179,15 +179,15 @@ export function RoomShowcase() {
           tl.fromTo(
             p1FullPhoto,
             { yPercent: 72 },
-            { yPercent: 4, duration: 0.045, ease: 'power3.out' },
+            { yPercent: 18, duration: 0.032, ease: 'power3.out' },
             0.505
-          ).to(p1FullPhoto, { yPercent: -16, duration: 0.12, ease: 'none' }, 0.55)
+          ).to(p1FullPhoto, { yPercent: -10, duration: 0.133, ease: 'none' }, 0.537)
         }
         if (p1FullText) {
           tl.fromTo(
             p1FullText,
-            { yPercent: 110 },
-            { yPercent: -70, duration: 0.165, ease: 'none' },
+            { yPercent: 52 },
+            { yPercent: -22, duration: 0.165, ease: 'none' },
             0.505
           )
         }
@@ -227,18 +227,63 @@ export function RoomShowcase() {
           tl.fromTo(
             p2FullPhoto,
             { yPercent: 72 },
-            { yPercent: 4, duration: 0.04, ease: 'power3.out' },
+            { yPercent: 18, duration: 0.03, ease: 'power3.out' },
             0.85
-          ).to(p2FullPhoto, { yPercent: -16, duration: 0.11, ease: 'none' }, 0.89)
+          ).to(p2FullPhoto, { yPercent: -10, duration: 0.12, ease: 'none' }, 0.88)
         }
         if (p2FullText) {
           tl.fromTo(
             p2FullText,
-            { yPercent: 110 },
-            { yPercent: -70, duration: 0.15, ease: 'none' },
+            { yPercent: 52 },
+            { yPercent: -22, duration: 0.15, ease: 'none' },
             0.85
           )
         }
+
+        // Tiny snap when Keshav or Sakshi full-screen photo rests in place + diagonal light shine through name
+        const triggerNameShine = (selector: string) => {
+          const el = finaleTrack.querySelector<HTMLElement>(selector)
+          if (!el) return
+          el.classList.remove('name-shine-sweep', 'name-shine-active')
+          // Force reflow so the animation replays cleanly
+          void el.offsetWidth
+          el.classList.add('name-shine-sweep', 'name-shine-active')
+        }
+
+        let p1Shined = false
+        let p2Shined = false
+
+        ScrollTrigger.create({
+          trigger: finaleTrack,
+          start: 'top top',
+          end: 'bottom bottom',
+          onUpdate: (self) => {
+            if (self.progress >= 0.6 && self.progress <= 0.64 && !p1Shined) {
+              p1Shined = true
+              triggerNameShine('.p1-name-heading')
+            } else if (self.progress < 0.54 || self.progress > 0.7) {
+              p1Shined = false
+            }
+
+            if (self.progress >= 0.93 && self.progress <= 0.97 && !p2Shined) {
+              p2Shined = true
+              triggerNameShine('.p2-name-heading')
+            } else if (self.progress < 0.87) {
+              p2Shined = false
+            }
+          },
+          snap: {
+            snapTo: (value: number) => {
+              if (Math.abs(value - 0.622) < 0.065) return 0.622
+              if (Math.abs(value - 0.957) < 0.065) return 0.957
+              return value
+            },
+            duration: 0.28,
+            delay: 0,
+            inertia: false,
+            ease: 'power3.out',
+          },
+        })
       }
     }, container)
 

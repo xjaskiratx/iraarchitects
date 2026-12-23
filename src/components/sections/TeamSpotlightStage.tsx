@@ -49,7 +49,7 @@ export function TeamSpotlightStage() {
       <div className="absolute inset-0 grid grid-cols-1 items-center px-6 md:grid-cols-3 md:px-12">
         <div className="p1-first-name swoosh-ltr-mask flex items-center justify-center opacity-0 md:justify-start md:pl-8">
           <span className="bronze-gold-text text-5xl font-light uppercase tracking-tight sm:text-6xl lg:text-7xl">
-            Arjun
+            Keshav
           </span>
         </div>
 
@@ -65,7 +65,7 @@ export function TeamSpotlightStage() {
           >
             <img
               src="/media/images/architect-closeup.jpg"
-              alt="Arjun Mehta portrait"
+              alt="Keshav Gupta portrait"
               width={576}
               height={1024}
               className="h-full w-full object-cover object-center"
@@ -75,7 +75,7 @@ export function TeamSpotlightStage() {
 
         <div className="p1-last-name swoosh-ltr-mask flex items-center justify-center opacity-0 md:justify-end md:pr-8">
           <span className="bronze-gold-text text-5xl font-light uppercase tracking-tight sm:text-6xl lg:text-7xl">
-            Mehta
+            Gupta
           </span>
         </div>
       </div>
@@ -85,7 +85,7 @@ export function TeamSpotlightStage() {
         <div className="p1-full-photo absolute inset-0 will-change-transform">
           <img
             src="/media/images/architect.jpg"
-            alt="Arjun Mehta in studio"
+            alt="Keshav Gupta in studio"
             width={1024}
             height={576}
             className="h-full w-full object-cover object-left"
@@ -96,19 +96,19 @@ export function TeamSpotlightStage() {
           />
         </div>
 
-        <div className="p1-full-text relative z-10 grid h-full grid-cols-1 items-end gap-8 px-6 pb-12 will-change-transform md:grid-cols-12 md:px-12 md:pb-14">
-          <div className="md:col-span-6">
-            <p className="text-xs uppercase tracking-[0.28em] text-[#b8793b]">
+        <div className="p1-full-text relative z-10 flex h-full flex-col justify-end gap-8 px-6 pb-[10vh] will-change-transform md:flex-row md:items-end md:gap-0 md:px-12">
+          <div className="flex w-fit shrink-0 flex-col items-start p-0 text-left md:pr-6">
+            <p className="text-xs leading-none uppercase tracking-[0.28em] text-[#b8793b]">
               Principal Architect &amp; Co-Founder
             </p>
-            <h3 className="bronze-gold-text mt-2 text-5xl font-light uppercase leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
-              Arjun Mehta
+            <h3 className="p1-name-heading bronze-gold-text -ml-[0.06em] mt-2 text-5xl font-light uppercase leading-[0.85] tracking-tight sm:text-7xl lg:text-8xl">
+              Keshav Gupta
             </h3>
           </div>
 
-          <div className="space-y-4 md:col-span-6 md:border-l md:border-white/20 md:pl-10">
+          <div className="flex-1 space-y-4 p-0 text-justify md:border-l md:border-l-white/20 md:pl-6">
             <p className="text-base font-light leading-relaxed text-[var(--arch-ivory)]/90 md:text-lg">
-              For over a decade, Arjun has approached architecture as quiet choreography—shaping
+              For over a decade, Keshav has approached architecture as quiet choreography—shaping
               daylight, raw stone, and timber so every threshold feels inevitable rather than
               imposed.
             </p>
@@ -125,7 +125,7 @@ export function TeamSpotlightStage() {
       <div className="absolute inset-0 grid grid-cols-1 items-center px-6 md:grid-cols-3 md:px-12">
         <div className="p2-first-name swoosh-ltr-mask flex items-center justify-center opacity-0 md:justify-start md:pl-8">
           <span className="bronze-gold-text text-5xl font-light uppercase tracking-tight sm:text-6xl lg:text-7xl">
-            Ira
+            Sakshi
           </span>
         </div>
 
@@ -141,7 +141,7 @@ export function TeamSpotlightStage() {
           >
             <img
               src="/media/images/architect2-closeup.jpg"
-              alt="Ira Kapoor portrait"
+              alt="Sakshi Gupta portrait"
               width={768}
               height={1024}
               className="h-full w-full object-cover object-center"
@@ -151,7 +151,7 @@ export function TeamSpotlightStage() {
 
         <div className="p2-last-name swoosh-ltr-mask flex items-center justify-center opacity-0 md:justify-end md:pr-8">
           <span className="bronze-gold-text text-5xl font-light uppercase tracking-tight sm:text-6xl lg:text-7xl">
-            Kapoor
+            Gupta
           </span>
         </div>
       </div>
@@ -161,7 +161,7 @@ export function TeamSpotlightStage() {
         <div className="p2-full-photo absolute inset-0 will-change-transform">
           <img
             src="/media/images/architect2-bg.jpg"
-            alt="Ira Kapoor in studio"
+            alt="Sakshi Gupta in studio"
             width={1024}
             height={576}
             className="h-full w-full object-cover object-right"
@@ -172,10 +172,10 @@ export function TeamSpotlightStage() {
           />
         </div>
 
-        <div className="p2-full-text relative z-10 grid h-full grid-cols-1 items-end gap-8 px-6 pb-12 will-change-transform md:grid-cols-12 md:px-12 md:pb-14">
-          <div className="order-2 space-y-4 md:order-1 md:col-span-6 md:pr-8">
+        <div className="p2-full-text relative z-10 flex h-full flex-col justify-end gap-8 px-6 pb-[10vh] will-change-transform md:flex-row md:items-end md:gap-0 md:px-12">
+          <div className="order-2 flex-1 space-y-4 p-0 text-justify md:order-1 md:border-r md:border-r-white/20 md:pr-6">
             <p className="text-base font-light leading-relaxed text-[var(--arch-ivory)]/90 md:text-lg">
-              Ira directs the studio’s interior architecture and material curation, translating
+              Sakshi directs the studio’s interior architecture and material curation, translating
               structural clarity into tactile, deeply livable environments.
             </p>
             <p className="text-sm font-light leading-relaxed text-[var(--arch-ivory)]/70 md:text-base">
@@ -184,12 +184,12 @@ export function TeamSpotlightStage() {
             </p>
           </div>
 
-          <div className="order-1 md:order-2 md:col-span-6 md:border-l md:border-white/20 md:pl-10">
-            <p className="text-xs uppercase tracking-[0.28em] text-[#b8793b]">
+          <div className="order-1 flex w-fit shrink-0 flex-col items-start p-0 text-left md:order-2 md:pl-6">
+            <p className="text-xs leading-none uppercase tracking-[0.28em] text-[#b8793b]">
               Design Director &amp; Co-Founder
             </p>
-            <h3 className="bronze-gold-text mt-2 text-5xl font-light uppercase leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
-              Ira Kapoor
+            <h3 className="p2-name-heading bronze-gold-text -ml-[0.04em] mt-2 text-5xl font-light uppercase leading-[0.85] tracking-tight sm:text-7xl lg:text-8xl">
+              Sakshi Gupta
             </h3>
           </div>
         </div>
