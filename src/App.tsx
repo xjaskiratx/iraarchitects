@@ -3,9 +3,12 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { WaterRippleCanvas } from '@/components/effects/WaterRippleCanvas'
 import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider'
+import { ContactSection } from '@/components/sections/ContactSection'
 import { HeroIntro, type RippleOrigin } from '@/components/sections/HeroIntro'
+import { MoreServicesSection } from '@/components/sections/MoreServicesSection'
 import { ProjectsShowcase } from '@/components/sections/ProjectsShowcase'
 import { RoomShowcase } from '@/components/sections/RoomShowcase'
+import { StatsSection } from '@/components/sections/StatsSection'
 
 type TransitionPhase = 'idle' | 'rippling' | 'revealing' | 'entered'
 
@@ -40,19 +43,23 @@ function HomePage() {
         <HeroIntro onEnter={handleEnter} isTransitioning={phase === 'rippling'} />
       )}
 
-      {/* Room showcase + dimming finale + projects rendered once screen has washed to white */}
+      {/* Room showcase + dimming finale + projects + stats + services + contact rendered once screen has washed to white */}
       {(phase === 'revealing' || phase === 'entered') && (
         <>
           <RoomShowcase />
           <ProjectsShowcase />
+          <StatsSection />
+          <MoreServicesSection />
+          <ContactSection />
         </>
       )}
 
-      {/* Real-time WebGL water ripple refraction on the live video -> fade to white */}
-      {phase === 'rippling' && rippleOrigin && !prefersReducedMotion && (
+      {/* Pre-compiled WebGL water ripple canvas (zero compile pause on click) */}
+      {(phase === 'idle' || phase === 'rippling') && !prefersReducedMotion && (
         <WaterRippleCanvas
           video={videoEl}
           origin={rippleOrigin}
+          active={phase === 'rippling'}
           onWhiteReached={() => setPhase('revealing')}
         />
       )}
