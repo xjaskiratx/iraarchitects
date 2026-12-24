@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { StudioConcierge } from '@/components/chat/StudioConcierge'
 import { WaterRippleCanvas } from '@/components/effects/WaterRippleCanvas'
 import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider'
+import { BlueprintRoomVideo } from '@/components/sections/BlueprintRoomVideo'
 import { ContactSection } from '@/components/sections/ContactSection'
 import { HeroIntro, type RippleOrigin } from '@/components/sections/HeroIntro'
 import { MoreServicesSection } from '@/components/sections/MoreServicesSection'
@@ -43,9 +45,10 @@ function HomePage() {
         <HeroIntro onEnter={handleEnter} isTransitioning={phase === 'rippling'} />
       )}
 
-      {/* Room showcase + dimming finale + projects + stats + services + contact rendered once screen has washed to white */}
+      {/* Blueprint video -> Room showcase -> dimming finale -> projects -> stats -> services -> contact */}
       {(phase === 'revealing' || phase === 'entered') && (
         <>
+          <BlueprintRoomVideo />
           <RoomShowcase />
           <ProjectsShowcase />
           <StatsSection />
@@ -89,6 +92,9 @@ function HomePage() {
           }}
         />
       )}
+
+      {/* Interactive 3D Studio Concierge (hidden briefly during ripple/reveal transition) */}
+      <StudioConcierge hidden={phase === 'rippling' || phase === 'revealing'} />
     </main>
   )
 }
