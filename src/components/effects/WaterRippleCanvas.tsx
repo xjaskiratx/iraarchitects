@@ -249,7 +249,7 @@ export function WaterRippleCanvas({
       gl.uniform2f(uRes, canvas.width, canvas.height)
       gl.uniform2f(uOrigin, origin.x, origin.y)
       gl.uniform1f(uTime, elapsedSec)
-      gl.uniform2f(uVideoSize, currentVideo.videoWidth || 1280, currentVideo.videoHeight || 720)
+      gl.uniform2f(uVideoSize, currentVideo.videoWidth || 1920, currentVideo.videoHeight || 1080)
 
       gl.drawArrays(gl.TRIANGLES, 0, 6)
 

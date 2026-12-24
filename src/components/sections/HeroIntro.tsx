@@ -118,8 +118,8 @@ export function HeroIntro({ onEnter, isTransitioning }: HeroIntroProps) {
       <video
         ref={videoRef}
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-        width={1280}
-        height={720}
+        width={1920}
+        height={1080}
         poster="/media/images/hero-intro-poster.jpg"
         autoPlay={isPlaying}
         muted
