@@ -422,10 +422,18 @@ export function StudioConcierge({ hidden = false }: StudioConciergeProps) {
         ) : (
           <motion.div
             key="concierge-trigger-wrap"
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.72 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.72 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+            initial={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.78, filter: 'blur(10px)' }
+            }
+            animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.72, filter: 'blur(8px)' }
+            }
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
             className="pointer-events-auto relative flex items-center gap-3"
             style={{ transformOrigin: 'bottom right' }}
           >

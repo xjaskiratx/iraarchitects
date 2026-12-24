@@ -19,6 +19,7 @@ function HomePage() {
   const [rippleOrigin, setRippleOrigin] = useState<RippleOrigin | null>(null)
   const [videoEl, setVideoEl] = useState<HTMLVideoElement | null>(null)
   const [phase, setPhase] = useState<TransitionPhase>('idle')
+  const [showHeroChrome, setShowHeroChrome] = useState(false)
 
   useEffect(() => {
     if (phase !== 'revealing') return
@@ -42,7 +43,11 @@ function HomePage() {
     <main id="top" className="relative">
       {/* Opening video (keeps playing during ripple, never replayed once entered) */}
       {(phase === 'idle' || phase === 'rippling') && (
-        <HeroIntro onEnter={handleEnter} isTransitioning={phase === 'rippling'} />
+        <HeroIntro
+          onEnter={handleEnter}
+          onChromeReveal={() => setShowHeroChrome(true)}
+          isTransitioning={phase === 'rippling'}
+        />
       )}
 
       {/* Blueprint video -> Room showcase -> dimming finale -> projects -> stats -> services -> contact */}
@@ -93,8 +98,10 @@ function HomePage() {
         />
       )}
 
-      {/* Interactive 3D Studio Concierge (hidden briefly during ripple/reveal transition) */}
-      <StudioConcierge hidden={phase === 'rippling' || phase === 'revealing'} />
+      {/* Interactive 3D Studio Concierge (blurs in during the last 3s of the intro video) */}
+      <StudioConcierge
+        hidden={phase === 'rippling' || phase === 'revealing' || (phase === 'idle' && !showHeroChrome)}
+      />
     </main>
   )
 }
