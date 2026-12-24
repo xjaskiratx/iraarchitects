@@ -267,7 +267,7 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
         )}
       </AnimatePresence>
 
-      {/* Top navbar options — blurs & fades in during the last 3s of the video */}
+      {/* Sleek frosted glass navbar (no bottom edge border) — blurs & fades in during the last 3s of the video */}
       <motion.header
         initial={{ opacity: 0, filter: 'blur(12px)', y: -6 }}
         animate={
@@ -276,7 +276,7 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
             : { opacity: 0, filter: 'blur(12px)', y: -6 }
         }
         transition={{ duration: 1.0, ease: [0.22, 1, 0.36, 1] }}
-        className={`relative z-30 flex items-center justify-end px-6 py-6 md:px-12 md:py-8 ${
+        className={`relative z-30 flex w-full items-center justify-end bg-black/20 px-6 py-4 backdrop-blur-md md:px-12 md:py-5 ${
           showChrome ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >

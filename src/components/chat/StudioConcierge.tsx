@@ -197,48 +197,22 @@ export function StudioConcierge({ hidden = false }: StudioConciergeProps) {
       onClick={(e) => e.stopPropagation()}
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <AnimatePresence mode="popLayout" initial={false}>
+      <AnimatePresence initial={false}>
         {isOpen ? (
           <motion.section
             key="concierge-panel"
+            layoutId="concierge-shell"
             id={panelId}
             role="dialog"
             aria-label="Ira Space Studio Concierge"
-            initial={
+            transition={
               prefersReducedMotion
-                ? { opacity: 0 }
-                : {
-                    opacity: 0,
-                    scale: 0.24,
-                    borderRadius: 999,
-                    y: 12,
-                  }
+                ? { duration: 0.18 }
+                : { type: 'spring', stiffness: 360, damping: 32, mass: 0.78 }
             }
-            animate={{
-              opacity: 1,
-              scale: 1,
-              borderRadius: 26,
-              y: 0,
-            }}
-            exit={
-              prefersReducedMotion
-                ? { opacity: 0 }
-                : {
-                    opacity: 0,
-                    scale: 0.2,
-                    borderRadius: 999,
-                    y: 10,
-                  }
-            }
-            transition={{
-              type: 'spring',
-              stiffness: 310,
-              damping: 29,
-              mass: 0.85,
-              opacity: { duration: 0.22, ease: 'easeOut' },
-            }}
             style={{
-              transformOrigin: 'bottom right',
+              transformOrigin: 'calc(100% - 33px) calc(100% - 33px)',
+              borderRadius: 26,
               background:
                 'linear-gradient(155deg, rgba(20,17,15,0.92) 0%, rgba(12,10,10,0.95) 62%, rgba(44,15,24,0.94) 100%)',
             }}
@@ -253,18 +227,36 @@ export function StudioConcierge({ hidden = false }: StudioConciergeProps) {
             {/* Header */}
             <header className="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <BotOrb3D size="sm" state={botState} interactive={false} />
-                <div>
+                <motion.div
+                  layoutId="concierge-orb"
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0.15 }
+                      : { type: 'spring', stiffness: 380, damping: 32, mass: 0.75 }
+                  }
+                >
+                  <BotOrb3D size="sm" state={botState} interactive={false} />
+                </motion.div>
+                <motion.div
+                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.25, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+                >
                   <h2 className="text-sm font-medium tracking-wide text-[#f6f2eb]">
                     Ira Concierge
                   </h2>
                   <p className="text-[11px] text-[#e2b076]/80">
                     {isThinking ? 'Thinking…' : 'Studio knowledge'}
                   </p>
-                </div>
+                </motion.div>
               </div>
 
-              <div className="flex items-center gap-1">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2, delay: 0.14 }}
+                className="flex items-center gap-1"
+              >
                 {messages.length > 1 && (
                   <button
                     type="button"
@@ -284,15 +276,19 @@ export function StudioConcierge({ hidden = false }: StudioConciergeProps) {
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
-              </div>
+              </motion.div>
             </header>
 
-            {/* Message Thread */}
-            <div
+            {/* Message Thread — fades in softly after shell morphs open */}
+            <motion.div
               data-lenis-prevent
               role="log"
               aria-live="polite"
               aria-relevant="additions text"
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, filter: 'blur(6px)', y: 8 }}
+              animate={{ opacity: 1, filter: 'blur(0px)', y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.1 } }}
+              transition={{ duration: 0.26, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
               className="no-scrollbar flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4"
             >
               {messages.map((msg) => (
@@ -363,7 +359,7 @@ export function StudioConcierge({ hidden = false }: StudioConciergeProps) {
               )}
 
               <div ref={threadEndRef} />
-            </div>
+            </motion.div>
 
             {/* Subtle contextual suggestion chips */}
             <AnimatePresence initial={false}>
@@ -437,25 +433,10 @@ export function StudioConcierge({ hidden = false }: StudioConciergeProps) {
             className="pointer-events-auto relative flex items-center gap-3"
             style={{ transformOrigin: 'bottom right' }}
           >
-            {/* Whisper hover label */}
-            <AnimatePresence>
-              {isHovered && (
-                <motion.span
-                  initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 8, scale: 0.96 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 6, scale: 0.96 }}
-                  transition={{ duration: 0.2, ease: 'easeOut' }}
-                  aria-hidden="true"
-                  className="hidden whitespace-nowrap rounded-full border border-white/15 bg-[#12100f]/88 px-3.5 py-1.5 text-[11px] font-medium tracking-[0.14em] uppercase text-[#f0cfa0] shadow-xl backdrop-blur-md sm:inline-block"
-                >
-                  Ask Ira Studio
-                </motion.span>
-              )}
-            </AnimatePresence>
-
-            {/* 3D Interactive Bot Launcher */}
+            {/* 3D Interactive Bot Launcher — shares layoutId shell & orb with the open chat panel */}
             <motion.button
               ref={triggerRef}
+              layoutId="concierge-shell"
               type="button"
               onClick={() => setIsOpen(true)}
               onMouseEnter={() => setIsHovered(true)}
@@ -463,12 +444,30 @@ export function StudioConcierge({ hidden = false }: StudioConciergeProps) {
               onFocus={() => setIsHovered(true)}
               onBlur={() => setIsHovered(false)}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0.18 }
+                  : { type: 'spring', stiffness: 360, damping: 32, mass: 0.78 }
+              }
+              style={{
+                borderRadius: 999,
+                transformOrigin: 'center center',
+              }}
               aria-label="Open Ira Studio Concierge"
               aria-expanded={isOpen}
               aria-controls={panelId}
-              className="group relative flex h-[66px] w-[66px] cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#0d0b0b]/80 shadow-[0_14px_40px_-8px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-colors hover:border-[#e2b076]/55 hover:bg-[#141010]/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e2b076]"
+              className="group relative flex h-[66px] w-[66px] cursor-pointer items-center justify-center border border-white/20 bg-[#0d0b0b]/80 shadow-[0_14px_40px_-8px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-colors hover:border-[#e2b076]/55 hover:bg-[#141010]/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e2b076]"
             >
-              <BotOrb3D size="md" state={botState} interactive />
+              <motion.div
+                layoutId="concierge-orb"
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0.15 }
+                    : { type: 'spring', stiffness: 380, damping: 32, mass: 0.75 }
+                }
+              >
+                <BotOrb3D size="md" state={botState} interactive />
+              </motion.div>
             </motion.button>
           </motion.div>
         )}

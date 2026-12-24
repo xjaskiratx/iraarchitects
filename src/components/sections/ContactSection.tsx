@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowUpRight, Check, ChevronDown } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronDown, Mail } from 'lucide-react'
 import { submitEnquiry } from '@/services/api'
 
 const COUNTRY_CODES = [
@@ -475,15 +475,51 @@ export function ContactSection() {
         </div>
       </div>
 
-      {/* Minimal footer with JSX Studios link */}
+      {/* Minimal footer with centered social placeholders and JSX Studios link */}
       <footer className="relative z-10 border-t border-white/15 bg-black/30 px-6 py-3.5 backdrop-blur-sm md:px-12">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 text-[11px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/70 sm:flex-row sm:items-center">
-          <span>Ira Space Architects</span>
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/70 sm:grid-cols-3">
+          <span className="text-center sm:text-left">Ira Space Architects</span>
+
+          <div className="flex items-center justify-center gap-5" aria-label="Social links">
+            <a
+              href="#"
+              aria-label="Instagram"
+              onClick={(e) => e.preventDefault()}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--arch-ivory)]/75 transition-colors hover:border-[#e2b076]/55 hover:text-[#e2b076]"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                <circle cx="12" cy="12" r="4.5" />
+                <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
+              </svg>
+            </a>
+            <a
+              href="#"
+              aria-label="LinkedIn"
+              onClick={(e) => e.preventDefault()}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--arch-ivory)]/75 transition-colors hover:border-[#e2b076]/55 hover:text-[#e2b076]"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
+                <rect x="2" y="9" width="4" height="12" />
+                <circle cx="4" cy="4" r="2" />
+              </svg>
+            </a>
+            <a
+              href="#"
+              aria-label="Email"
+              onClick={(e) => e.preventDefault()}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--arch-ivory)]/75 transition-colors hover:border-[#e2b076]/55 hover:text-[#e2b076]"
+            >
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
+
           <a
             href="https://jsx-studios.vercel.app"
             target="_blank"
             rel="noopener noreferrer"
-            className="transition-colors hover:text-[#e2b076]"
+            className="text-center transition-colors hover:text-[#e2b076] sm:text-right"
           >
             Developed by JSX Studios
           </a>
