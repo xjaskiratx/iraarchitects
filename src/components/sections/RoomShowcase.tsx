@@ -9,8 +9,10 @@ gsap.registerPlugin(ScrollTrigger)
 
 export function RoomShowcase() {
   const containerRef = useRef<HTMLElement | null>(null)
-  const leadingRooms = roomShowcaseItems.slice(0, -1)
-  const lastRoom = roomShowcaseItems[roomShowcaseItems.length - 1]
+  // First room photo is replaced by BlueprintRoomVideo; show remaining rooms here
+  const remainingRooms = roomShowcaseItems.slice(1)
+  const leadingRooms = remainingRooms.slice(0, -1)
+  const lastRoom = remainingRooms[remainingRooms.length - 1]
 
   useEffect(() => {
     const container = containerRef.current
@@ -27,7 +29,7 @@ export function RoomShowcase() {
         const caption = panel.querySelector<HTMLElement>('.room-caption')
 
         // Incoming zoom-out (1.24 -> 1.0) + scrollgate lock at 75% from bottom (top 25%)
-        if (index > 0 && mediaWrap) {
+        if (mediaWrap) {
           gsap.fromTo(
             mediaWrap,
             { scale: 1.24 },
