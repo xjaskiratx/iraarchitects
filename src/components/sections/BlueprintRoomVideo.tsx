@@ -90,11 +90,33 @@ export function BlueprintRoomVideo() {
       cancelAnimationFrame(easeRafId)
       setShowPrompt(false)
 
-      video.playbackRate = 1
-      void video.play().catch(() => {
-        // Fallback: unlock scroll if playback fails for any reason
-        handleEnded()
-      })
+      // Slightly slower construction speed (1.75x) with strong ease-out near the end
+      const baseRate = 1.75
+      video.playbackRate = baseRate
+      const tailEase = () => {
+        if (hasCompletedRef.current || video.paused || video.ended) return
+        if (video.duration > 0) {
+          const remaining = video.duration - video.currentTime
+          if (remaining < 2.4) {
+            const ratio = Math.max(0, remaining / 2.4)
+            const eased = Math.pow(ratio, 2.2)
+            const nextRate = Math.max(0.3, 0.3 + (baseRate - 0.3) * eased)
+            if (Math.abs(video.playbackRate - nextRate) > 0.05) {
+              video.playbackRate = nextRate
+            }
+          }
+        }
+        easeRafId = requestAnimationFrame(tailEase)
+      }
+      void video
+        .play()
+        .then(() => {
+          easeRafId = requestAnimationFrame(tailEase)
+        })
+        .catch(() => {
+          // Fallback: unlock scroll if playback fails for any reason
+          handleEnded()
+        })
 
       window.removeEventListener('wheel', triggerRestOfVideo)
       window.removeEventListener('touchmove', triggerRestOfVideo)

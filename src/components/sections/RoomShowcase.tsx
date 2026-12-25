@@ -9,8 +9,8 @@ gsap.registerPlugin(ScrollTrigger)
 
 export function RoomShowcase() {
   const containerRef = useRef<HTMLElement | null>(null)
-  // First room photo is replaced by BlueprintRoomVideo; show remaining rooms here
-  const remainingRooms = roomShowcaseItems.slice(1)
+  // First two rooms are replaced by BlueprintRoomVideo and SecondRoomVideo
+  const remainingRooms = roomShowcaseItems.slice(2)
   const leadingRooms = remainingRooms.slice(0, -1)
   const lastRoom = remainingRooms[remainingRooms.length - 1]
 

@@ -10,6 +10,7 @@ import { HeroIntro, type RippleOrigin } from '@/components/sections/HeroIntro'
 import { MoreServicesSection } from '@/components/sections/MoreServicesSection'
 import { ProjectsShowcase } from '@/components/sections/ProjectsShowcase'
 import { RoomShowcase } from '@/components/sections/RoomShowcase'
+import { SecondRoomVideo } from '@/components/sections/SecondRoomVideo'
 import { StatsSection } from '@/components/sections/StatsSection'
 
 type TransitionPhase = 'idle' | 'rippling' | 'revealing' | 'entered'
@@ -54,6 +55,7 @@ function HomePage() {
       {(phase === 'revealing' || phase === 'entered') && (
         <>
           <BlueprintRoomVideo />
+          <SecondRoomVideo />
           <RoomShowcase />
           <ProjectsShowcase />
           <StatsSection />
