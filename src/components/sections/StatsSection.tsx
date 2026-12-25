@@ -102,8 +102,8 @@ export function StatsSection() {
       const awardTiles = gsap.utils.toArray<HTMLElement>('.award-tile', section)
 
       gsap.set(spotlights, { autoAlpha: 0, maskPosition: '0% 0%' })
-      gsap.set(statWraps, { rotateY: 0, autoAlpha: 1 })
-      gsap.set(awardTiles, { autoAlpha: 0, rotateY: -45 })
+      gsap.set(statWraps, { rotateY: 0, autoAlpha: 1, pointerEvents: 'auto' })
+      gsap.set(awardTiles, { autoAlpha: 0, rotateY: -45, pointerEvents: 'none' })
 
       // 1. Seamless beige (#e8dfd1) -> black (#050504) fade
       gsap.fromTo(
@@ -121,15 +121,16 @@ export function StatsSection() {
         }
       )
 
-      // 2. Single reversible timeline (40% shorter scroll before stats rotate & fade)
+      // 2. Single deterministic, fully reversible scrub timeline
       let hasShined = false
 
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: section,
-          start: 'top 25%',
+          start: 'top 15%',
           end: 'bottom bottom',
           scrub: true,
+          invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (self.progress >= 0.68 && !hasShined) {
               hasShined = true
@@ -142,40 +143,44 @@ export function StatsSection() {
         },
       })
 
+      // Stats spotlight reveal (bottom-to-top, left-to-right)
       spotlights.forEach((el, idx) => {
-        tl.fromTo(
+        tl.to(
           el,
-          { autoAlpha: 0, maskPosition: '0% 0%' },
-          { autoAlpha: 1, maskPosition: '0% 100%', duration: 0.08, ease: 'power1.out' },
+          { autoAlpha: 1, maskPosition: '0% 100%', duration: 0.1, ease: 'power1.out' },
           idx * 0.04
         )
       })
 
-      // Stats rotate 45deg and fade out 40% earlier
+      // Hold stats visible briefly
+      tl.to({}, { duration: 0.06 }, 0.18)
+
+      // Stats rotate 45deg and fade completely out before awards enter
       tl.to(
         statWraps,
         {
           rotateY: 45,
           autoAlpha: 0,
+          pointerEvents: 'none',
           stagger: 0.025,
           duration: 0.14,
           ease: 'power2.in',
         },
-        0.2
+        0.24
       )
 
-      // 4 Award tiles rotate & fade in
-      tl.fromTo(
+      // Award tiles rotate & fade in cleanly after stats have disappeared
+      tl.to(
         awardTiles,
-        { rotateY: -45, autoAlpha: 0 },
         {
           rotateY: 0,
           autoAlpha: 1,
-          stagger: 0.045,
-          duration: 0.16,
+          pointerEvents: 'auto',
+          stagger: 0.04,
+          duration: 0.15,
           ease: 'power2.out',
         },
-        0.38
+        0.46
       )
 
       // Hold while diagonal shine runs across all 4 tiles before scrolling past
