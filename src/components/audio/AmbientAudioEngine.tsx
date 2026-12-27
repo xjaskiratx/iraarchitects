@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { Volume2, VolumeX } from 'lucide-react'
 
 type SectionSoundId =
   | 'hero'
@@ -112,17 +113,35 @@ const SECTION_IDS: SectionSoundId[] = [
 
 interface AmbientAudioEngineProps {
   isHero: boolean
+  hideToggle?: boolean
 }
 
-export function AmbientAudioEngine({ isHero }: AmbientAudioEngineProps) {
+const TARGET_MASTER_GAIN = 0.085
+
+export function AmbientAudioEngine({ isHero, hideToggle = false }: AmbientAudioEngineProps) {
+  const [isMuted, setIsMuted] = useState(false)
   const ctxRef = useRef<AudioContext | null>(null)
+  const masterGainRef = useRef<GainNode | null>(null)
   const sectionGainsRef = useRef<Partial<Record<SectionSoundId, GainNode>>>({})
   const activeSectionRef = useRef<SectionSoundId>(isHero ? 'hero' : 'blueprint-room')
   const isHeroRef = useRef(isHero)
+  const isMutedRef = useRef(false)
 
   useEffect(() => {
     isHeroRef.current = isHero
   }, [isHero])
+
+  useEffect(() => {
+    isMutedRef.current = isMuted
+    const ctx = ctxRef.current
+    const masterGain = masterGainRef.current
+    if (!ctx || !masterGain) return
+
+    const now = ctx.currentTime
+    masterGain.gain.cancelScheduledValues(now)
+    masterGain.gain.setValueAtTime(masterGain.gain.value, now)
+    masterGain.gain.linearRampToValueAtTime(isMuted ? 0 : TARGET_MASTER_GAIN, now + 0.25)
+  }, [isMuted])
 
   const fadeToSection = (target: SectionSoundId) => {
     activeSectionRef.current = target
@@ -160,8 +179,9 @@ export function AmbientAudioEngine({ isHero }: AmbientAudioEngineProps) {
     ctxRef.current = ctx
 
     const masterGain = ctx.createGain()
-    masterGain.gain.setValueAtTime(0.085, ctx.currentTime)
+    masterGain.gain.setValueAtTime(isMutedRef.current ? 0 : TARGET_MASTER_GAIN, ctx.currentTime)
     masterGain.connect(ctx.destination)
+    masterGainRef.current = masterGain
 
     ;(Object.keys(SECTION_SOUNDS) as SectionSoundId[]).forEach((id) => {
       const recipe = SECTION_SOUNDS[id]
@@ -295,5 +315,34 @@ export function AmbientAudioEngine({ isHero }: AmbientAudioEngineProps) {
     }
   }, [isHero])
 
-  return null
+  const handleToggle = () => {
+    const nextMuted = !isMuted
+    setIsMuted(nextMuted)
+    if (!nextMuted) {
+      initAudio()
+    }
+  }
+
+  if (hideToggle) return null
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        handleToggle()
+      }}
+      onPointerDown={(e) => e.stopPropagation()}
+      aria-label={isMuted ? 'Unmute ambient sound' : 'Mute ambient sound'}
+      aria-pressed={isMuted}
+      title={isMuted ? 'Turn sound on' : 'Mute sound'}
+      className="fixed bottom-[98px] right-[31px] z-[35] inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-[#0d0b0b]/75 text-[var(--arch-ivory)] shadow-[0_10px_30px_-8px_rgba(0,0,0,0.7)] backdrop-blur-xl transition-colors hover:border-[#e2b076]/55 hover:bg-[#141010]/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e2b076] sm:bottom-[104px] sm:right-[35px]"
+    >
+      {isMuted ? (
+        <VolumeX className="h-4 w-4 text-white/60" aria-hidden="true" />
+      ) : (
+        <Volume2 className="h-4 w-4 text-[#e2b076]" aria-hidden="true" />
+      )}
+    </button>
+  )
 }

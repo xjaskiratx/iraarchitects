@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown } from 'lucide-react'
 import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
+import { roomShowcaseItems } from '@/data/studioData'
 
 // Timestamp where the hands hold the blueprint steady before the room assembly starts
 const HOLD_TIME_SEC = 1.4
 const PROMPT_TIME_SEC = 0.25
 
+const FIRST_ROOM = roomShowcaseItems[0]
+
 export function BlueprintRoomVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [showPrompt, setShowPrompt] = useState(false)
+  const [showRoomInfo, setShowRoomInfo] = useState(false)
   const hasStartedIntroRef = useRef(false)
   const hasTriggeredRef = useRef(false)
   const hasCompletedRef = useRef(false)
@@ -94,6 +98,7 @@ export function BlueprintRoomVideo() {
     const handleEnded = () => {
       if (hasCompletedRef.current) return
       hasCompletedRef.current = true
+      setShowRoomInfo(true)
       releaseScroll()
     }
 
@@ -105,7 +110,10 @@ export function BlueprintRoomVideo() {
       hasTriggeredRef.current = true
       cancelAnimationFrame(easeRafId)
       setShowPrompt(false)
-      unlockTimerId = window.setTimeout(releaseScroll, 1000)
+      unlockTimerId = window.setTimeout(() => {
+        setShowRoomInfo(true)
+        releaseScroll()
+      }, 1000)
 
       // Play the rest steadily with no easing slowdown
       video.playbackRate = 1.75
@@ -177,12 +185,15 @@ export function BlueprintRoomVideo() {
         <span className="text-xs uppercase tracking-[0.28em] text-[var(--arch-ivory)]/85">
           Ira Space Architects — Concept to Reality
         </span>
+        <span className="text-xs uppercase tracking-[0.24em] text-[var(--arch-ivory)]/75">
+          {FIRST_ROOM.number} / 0{roomShowcaseItems.length}
+        </span>
       </div>
 
-      {/* Prompt shown as video slows gently at the blueprint hold */}
+      {/* Prompt shown at the blueprint hold */}
       <div
         className={`relative z-10 flex flex-col items-center justify-center pb-14 text-center transition-opacity duration-700 ${
-          showPrompt ? 'opacity-100' : 'pointer-events-none opacity-0'
+          showPrompt && !showRoomInfo ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
       >
         <p className="text-xs uppercase tracking-[0.32em] text-[var(--arch-ivory)] drop-shadow-md md:text-sm">
@@ -192,6 +203,30 @@ export function BlueprintRoomVideo() {
           className="mt-3 h-4 w-4 animate-bounce text-[#e2b076]"
           aria-hidden="true"
         />
+      </div>
+
+      {/* Matching room caption revealed as the room finishes constructing */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 grid gap-6 px-6 pb-12 transition-opacity duration-700 md:grid-cols-12 md:items-end md:px-12 md:pb-14 ${
+          showRoomInfo ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div className="md:col-span-7">
+          <p className="text-xs uppercase tracking-[0.24em] text-[var(--arch-ivory)]/75">
+            {FIRST_ROOM.projectName} — {FIRST_ROOM.location}
+          </p>
+          <h2 className="mt-3 text-4xl font-light tracking-tight text-[var(--arch-ivory)] md:text-6xl">
+            {FIRST_ROOM.roomName}
+          </h2>
+        </div>
+        <div className="md:col-span-5 md:text-right">
+          <p className="max-w-md text-sm leading-relaxed text-[var(--arch-ivory)]/85 md:ml-auto">
+            {FIRST_ROOM.description}
+          </p>
+          <p className="mt-4 text-[11px] uppercase tracking-[0.24em] text-[var(--arch-ivory)]/65">
+            Scroll for next room
+          </p>
+        </div>
       </div>
     </section>
   )

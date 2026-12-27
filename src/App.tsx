@@ -108,8 +108,11 @@ function HomePage() {
         hidden={phase === 'rippling' || phase === 'revealing' || (phase === 'idle' && !showHeroChrome)}
       />
 
-      {/* Section-reactive ambient soundscape (no UI toggle) */}
-      <AmbientAudioEngine isHero={phase === 'idle' || phase === 'rippling'} />
+      {/* Section-reactive ambient soundscape with persistent toggle button */}
+      <AmbientAudioEngine
+        isHero={phase === 'idle' || phase === 'rippling'}
+        hideToggle={phase === 'rippling' || phase === 'revealing' || (phase === 'idle' && !showHeroChrome)}
+      />
     </main>
   )
 }
