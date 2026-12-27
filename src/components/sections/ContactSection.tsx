@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowUpRight, Check, ChevronDown, Mail } from 'lucide-react'
 import { submitEnquiry } from '@/services/api'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const COUNTRY_CODES = [
   { code: '+91', label: 'IN +91' },
@@ -154,7 +158,38 @@ export function ContactSection() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const sectionRef = useRef<HTMLElement | null>(null)
   const codeRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (prefersReducedMotion) return
+
+    const ctx = gsap.context(() => {
+      const bgWrap = section.querySelector<HTMLElement>('.contact-bg-zoom')
+      if (bgWrap) {
+        gsap.fromTo(
+          bgWrap,
+          { scale: 1.24 },
+          {
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top bottom',
+              end: 'top top',
+              scrub: true,
+            },
+          }
+        )
+      }
+    }, section)
+
+    return () => ctx.revert()
+  }, [])
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -220,19 +255,22 @@ export function ContactSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
       aria-label="Connect with the studio"
       className="relative z-30 flex h-screen min-h-[680px] w-full flex-col justify-between overflow-hidden bg-[#0b0a09] text-[var(--arch-ivory)]"
     >
-      {/* Full-screen house background */}
-      <img
-        src="/media/images/landscape6.jpeg"
-        alt="Completed architectural residence"
-        width={1280}
-        height={984}
-        loading="lazy"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
-      />
+      {/* Full-screen house background with parallax zoom-out */}
+      <div className="contact-bg-zoom pointer-events-none absolute inset-0 will-change-transform">
+        <img
+          src="/media/images/landscape6.jpeg"
+          alt="Completed architectural residence"
+          width={1280}
+          height={984}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+      </div>
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-[#2a0c14]/35 to-black/55"
@@ -475,9 +513,13 @@ export function ContactSection() {
         </div>
       </div>
 
-      {/* Minimal footer with centered social placeholders and JSX Studios link */}
-      <footer className="relative z-10 border-t border-white/15 bg-black/30 px-6 py-3.5 backdrop-blur-sm md:px-12">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/70 sm:grid-cols-3">
+      {/* Minimal footer with softly masked top edge, vertically aligned with the 66px AI bot circle */}
+      <footer className="relative z-10 px-6 pb-5 pt-5 sm:pb-6 sm:pt-6 md:px-12">
+        <div
+          aria-hidden="true"
+          className="footer-top-mask pointer-events-none absolute inset-x-0 -top-8 bottom-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent backdrop-blur-md"
+        />
+        <div className="relative z-10 mx-auto grid min-h-[66px] max-w-7xl grid-cols-1 items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/70 sm:grid-cols-3">
           <span className="text-center sm:text-left">Ira Space Architects</span>
 
           <div className="flex items-center justify-center gap-5" aria-label="Social links">
@@ -519,7 +561,7 @@ export function ContactSection() {
             href="https://jsx-studios.vercel.app"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-center transition-colors hover:text-[#e2b076] sm:text-right"
+            className="text-center transition-colors hover:text-[#e2b076] sm:pr-24 sm:text-right"
           >
             Developed by JSX Studios
           </a>

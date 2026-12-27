@@ -3,7 +3,8 @@ import { ArrowDown } from 'lucide-react'
 import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 
 // Timestamp where the hands hold the blueprint steady before the second room assembles
-const HOLD_TIME_SEC = 0.9
+const HOLD_TIME_SEC = 1.05
+const PROMPT_TIME_SEC = 0.18
 
 export function SecondRoomVideo() {
   const sectionRef = useRef<HTMLElement | null>(null)
@@ -12,7 +13,7 @@ export function SecondRoomVideo() {
   const hasStartedRef = useRef(false)
   const hasTriggeredRef = useRef(false)
   const hasCompletedRef = useRef(false)
-  const { lockScroll, unlockScroll } = useSmoothScroll()
+  const { lockScroll, unlockScroll, scrollTo } = useSmoothScroll()
 
   useEffect(() => {
     const section = sectionRef.current
@@ -26,49 +27,50 @@ export function SecondRoomVideo() {
     }
 
     let easeRafId = 0
+    let unlockTimerId: number | null = null
+    let armTimerId: number | null = null
+    let lockTimerId: number | null = null
+    let hasUnlocked = false
+    let isArmed = false
+
+    const releaseScroll = () => {
+      if (hasUnlocked) return
+      hasUnlocked = true
+      if (unlockTimerId !== null) {
+        window.clearTimeout(unlockTimerId)
+        unlockTimerId = null
+      }
+      unlockScroll()
+    }
 
     const handleEnded = () => {
       if (hasCompletedRef.current) return
       hasCompletedRef.current = true
-      unlockScroll()
+      releaseScroll()
     }
 
     const triggerRestOfVideo = () => {
-      if (hasTriggeredRef.current || !hasStartedRef.current) return
+      if (!isArmed || hasTriggeredRef.current || !hasStartedRef.current) return
       hasTriggeredRef.current = true
       cancelAnimationFrame(easeRafId)
       setShowPrompt(false)
+      unlockTimerId = window.setTimeout(releaseScroll, 1000)
 
-      // Slightly slower construction speed (1.85x) with strong ease-out near the end
-      const baseRate = 1.85
-      video.playbackRate = baseRate
-      const tailEase = () => {
-        if (hasCompletedRef.current || video.paused || video.ended) return
-        if (video.duration > 0) {
-          const remaining = video.duration - video.currentTime
-          if (remaining < 2.4) {
-            const ratio = Math.max(0, remaining / 2.4)
-            const eased = Math.pow(ratio, 2.2)
-            const nextRate = Math.max(0.3, 0.3 + (baseRate - 0.3) * eased)
-            if (Math.abs(video.playbackRate - nextRate) > 0.05) {
-              video.playbackRate = nextRate
-            }
-          }
-        }
-        easeRafId = requestAnimationFrame(tailEase)
-      }
-      void video
-        .play()
-        .then(() => {
-          easeRafId = requestAnimationFrame(tailEase)
-        })
-        .catch(() => {
-          handleEnded()
-        })
+      // Play the rest steadily with no easing slowdown
+      video.playbackRate = 1.85
+      void video.play().catch(() => {
+        handleEnded()
+      })
 
-      window.removeEventListener('wheel', triggerRestOfVideo)
+      window.removeEventListener('wheel', handleWheel)
       window.removeEventListener('touchmove', triggerRestOfVideo)
       window.removeEventListener('keydown', handleKey)
+    }
+
+    const handleWheel = (e: WheelEvent) => {
+      if (e.deltaY > 4) {
+        triggerRestOfVideo()
+      }
     }
 
     const handleKey = (e: KeyboardEvent) => {
@@ -77,26 +79,47 @@ export function SecondRoomVideo() {
       }
     }
 
+    const armScrollTrigger = () => {
+      if (armTimerId !== null || hasTriggeredRef.current) return
+      // Brief delay after pausing so leftover scroll inertia entering this section does not auto-skip the pause
+      armTimerId = window.setTimeout(() => {
+        if (hasTriggeredRef.current) return
+        isArmed = true
+        window.addEventListener('wheel', handleWheel, { passive: true })
+        window.addEventListener('touchmove', triggerRestOfVideo, { passive: true })
+        window.addEventListener('keydown', handleKey)
+      }, 220)
+    }
+
     const watchApproach = () => {
       if (hasTriggeredRef.current) return
       const t = video.currentTime
+
+      if (t >= PROMPT_TIME_SEC) {
+        setShowPrompt(true)
+      }
+
       if (t >= HOLD_TIME_SEC) {
         video.pause()
+        video.currentTime = HOLD_TIME_SEC
         setShowPrompt(true)
-        window.addEventListener('wheel', triggerRestOfVideo, { passive: true })
-        window.addEventListener('touchmove', triggerRestOfVideo, { passive: true })
-        window.addEventListener('keydown', handleKey)
+        armScrollTrigger()
         return
       }
+
       easeRafId = requestAnimationFrame(watchApproach)
     }
 
     const startSection = () => {
       if (hasStartedRef.current || hasCompletedRef.current) return
       hasStartedRef.current = true
-      // Align the second room flush to the viewport top before locking scroll so the full video is visible
-      window.scrollTo({ top: section.offsetTop, behavior: 'auto' })
-      lockScroll()
+      // Smoothly glide the second room flush to the top, then lock scroll cleanly
+      scrollTo(section, { duration: 0.35 })
+      lockTimerId = window.setTimeout(() => {
+        if (!hasCompletedRef.current && !hasUnlocked) {
+          lockScroll()
+        }
+      }, 360)
       video.currentTime = 0
       video.playbackRate = 1
       const playPromise = video.play()
@@ -107,9 +130,7 @@ export function SecondRoomVideo() {
           })
           .catch(() => {
             setShowPrompt(true)
-            window.addEventListener('wheel', triggerRestOfVideo, { passive: true })
-            window.addEventListener('touchmove', triggerRestOfVideo, { passive: true })
-            window.addEventListener('keydown', handleKey)
+            armScrollTrigger()
           })
       }
     }
@@ -130,15 +151,24 @@ export function SecondRoomVideo() {
     return () => {
       observer.disconnect()
       cancelAnimationFrame(easeRafId)
+      if (unlockTimerId !== null) {
+        window.clearTimeout(unlockTimerId)
+      }
+      if (armTimerId !== null) {
+        window.clearTimeout(armTimerId)
+      }
+      if (lockTimerId !== null) {
+        window.clearTimeout(lockTimerId)
+      }
       video.removeEventListener('ended', handleEnded)
-      window.removeEventListener('wheel', triggerRestOfVideo)
+      window.removeEventListener('wheel', handleWheel)
       window.removeEventListener('touchmove', triggerRestOfVideo)
       window.removeEventListener('keydown', handleKey)
-      if (hasStartedRef.current && !hasCompletedRef.current) {
+      if (hasStartedRef.current && !hasCompletedRef.current && !hasUnlocked) {
         unlockScroll()
       }
     }
-  }, [lockScroll, unlockScroll])
+  }, [lockScroll, unlockScroll, scrollTo])
 
   return (
     <section

@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { AmbientAudioEngine } from '@/components/audio/AmbientAudioEngine'
 import { StudioConcierge } from '@/components/chat/StudioConcierge'
 import { WaterRippleCanvas } from '@/components/effects/WaterRippleCanvas'
+import { Navbar } from '@/components/layout/Navbar'
 import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider'
 import { BlueprintRoomVideo } from '@/components/sections/BlueprintRoomVideo'
 import { ContactSection } from '@/components/sections/ContactSection'
@@ -54,6 +56,7 @@ function HomePage() {
       {/* Blueprint video -> Room showcase -> dimming finale -> projects -> stats -> services -> contact */}
       {(phase === 'revealing' || phase === 'entered') && (
         <>
+          <Navbar />
           <BlueprintRoomVideo />
           <SecondRoomVideo />
           <RoomShowcase />
@@ -104,6 +107,9 @@ function HomePage() {
       <StudioConcierge
         hidden={phase === 'rippling' || phase === 'revealing' || (phase === 'idle' && !showHeroChrome)}
       />
+
+      {/* Section-reactive ambient soundscape (no UI toggle) */}
+      <AmbientAudioEngine isHero={phase === 'idle' || phase === 'rippling'} />
     </main>
   )
 }

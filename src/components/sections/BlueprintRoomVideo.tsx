@@ -3,11 +3,13 @@ import { ArrowDown } from 'lucide-react'
 import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 
 // Timestamp where the hands hold the blueprint steady before the room assembly starts
-const HOLD_TIME_SEC = 1.25
+const HOLD_TIME_SEC = 1.4
+const PROMPT_TIME_SEC = 0.25
 
 export function BlueprintRoomVideo() {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const [showPrompt, setShowPrompt] = useState(false)
+  const hasStartedIntroRef = useRef(false)
   const hasTriggeredRef = useRef(false)
   const hasCompletedRef = useRef(false)
   const { lockScroll, unlockScroll } = useSmoothScroll()
@@ -22,16 +24,34 @@ export function BlueprintRoomVideo() {
       return
     }
 
-    // Lock page scroll so the user stays on the blueprint video until the room finishes building
-    lockScroll()
+    // Lock page scroll only if the construction scroll hasn't been triggered yet
+    if (!hasTriggeredRef.current && !hasCompletedRef.current) {
+      lockScroll()
+    }
 
     let easeRafId = 0
+    let unlockTimerId: number | null = null
+    let hasUnlocked = false
 
-    // Smoothly slow down from 1.0x to a gentle glide (0.14x) approaching HOLD_TIME_SEC
+    const releaseScroll = () => {
+      if (hasUnlocked) return
+      hasUnlocked = true
+      if (unlockTimerId !== null) {
+        window.clearTimeout(unlockTimerId)
+        unlockTimerId = null
+      }
+      unlockScroll()
+    }
+
+    // Play steadily at 1.0x, show the hint early, and stop cleanly at HOLD_TIME_SEC
     const watchApproach = () => {
       if (hasTriggeredRef.current) return
 
       const t = video.currentTime
+      if (t >= PROMPT_TIME_SEC) {
+        setShowPrompt(true)
+      }
+
       if (t >= HOLD_TIME_SEC) {
         video.pause()
         video.currentTime = HOLD_TIME_SEC
@@ -39,22 +59,18 @@ export function BlueprintRoomVideo() {
         return
       }
 
-      if (t > 0.45) {
-        const progress = Math.min(1, (t - 0.45) / (HOLD_TIME_SEC - 0.45))
-        const eased = 1 - Math.pow(progress, 1.45)
-        video.playbackRate = Math.max(0.14, 0.14 + 0.86 * eased)
-        if (progress > 0.55) {
-          setShowPrompt(true)
-        }
-      } else {
-        video.playbackRate = 1
-      }
-
       easeRafId = requestAnimationFrame(watchApproach)
     }
 
     const startIntro = () => {
-      video.currentTime = 0
+      if (hasTriggeredRef.current || hasCompletedRef.current) return
+      // Prevent React StrictMode double-mount or re-runs from restarting the video from 0
+      if (!hasStartedIntroRef.current) {
+        hasStartedIntroRef.current = true
+        if (video.currentTime < 0.05) {
+          video.currentTime = 0
+        }
+      }
       video.playbackRate = 1
       const playPromise = video.play()
       if (playPromise !== undefined) {
@@ -78,45 +94,25 @@ export function BlueprintRoomVideo() {
     const handleEnded = () => {
       if (hasCompletedRef.current) return
       hasCompletedRef.current = true
-      unlockScroll()
+      releaseScroll()
     }
 
     video.addEventListener('ended', handleEnded)
 
-    // One-shot trigger: any wheel/touch/key scroll starts the rest of the video while keeping page locked until done
+    // One-shot trigger: any wheel/touch/key scroll starts the rest of the video and unlocks scroll after 1s
     const triggerRestOfVideo = () => {
       if (hasTriggeredRef.current) return
       hasTriggeredRef.current = true
       cancelAnimationFrame(easeRafId)
       setShowPrompt(false)
+      unlockTimerId = window.setTimeout(releaseScroll, 1000)
 
-      // Slightly slower construction speed (1.75x) with strong ease-out near the end
-      const baseRate = 1.75
-      video.playbackRate = baseRate
-      const tailEase = () => {
-        if (hasCompletedRef.current || video.paused || video.ended) return
-        if (video.duration > 0) {
-          const remaining = video.duration - video.currentTime
-          if (remaining < 2.4) {
-            const ratio = Math.max(0, remaining / 2.4)
-            const eased = Math.pow(ratio, 2.2)
-            const nextRate = Math.max(0.3, 0.3 + (baseRate - 0.3) * eased)
-            if (Math.abs(video.playbackRate - nextRate) > 0.05) {
-              video.playbackRate = nextRate
-            }
-          }
-        }
-        easeRafId = requestAnimationFrame(tailEase)
-      }
-      void video
-        .play()
-        .then(() => {
-          easeRafId = requestAnimationFrame(tailEase)
-        })
-        .catch(() => {
-          // Fallback: unlock scroll if playback fails for any reason
-          handleEnded()
-        })
+      // Play the rest steadily with no easing slowdown
+      video.playbackRate = 1.75
+      void video.play().catch(() => {
+        // Fallback: unlock scroll if playback fails for any reason
+        handleEnded()
+      })
 
       window.removeEventListener('wheel', triggerRestOfVideo)
       window.removeEventListener('touchmove', triggerRestOfVideo)
@@ -135,12 +131,15 @@ export function BlueprintRoomVideo() {
 
     return () => {
       cancelAnimationFrame(easeRafId)
+      if (unlockTimerId !== null) {
+        window.clearTimeout(unlockTimerId)
+      }
       video.removeEventListener('loadeddata', startIntro)
       video.removeEventListener('ended', handleEnded)
       window.removeEventListener('wheel', triggerRestOfVideo)
       window.removeEventListener('touchmove', triggerRestOfVideo)
       window.removeEventListener('keydown', handleKey)
-      if (!hasCompletedRef.current) {
+      if (!hasCompletedRef.current && !hasUnlocked) {
         unlockScroll()
       }
     }

@@ -23,7 +23,7 @@ function ExpandedProjectModal({
   const [activeSlide, setActiveSlide] = useState(0)
   const slides = [project.heroMedia, ...project.gallery]
   const { scrollYProgress } = useScroll({ container: scrollContainerRef })
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -80])
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -28])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -66,19 +66,24 @@ function ExpandedProjectModal({
           )
         }
 
-        gsap.to(img, {
-          xPercent: 10,
-          opacity: 0.72,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: frame,
-            scroller,
-            horizontal: true,
-            start: 'left left',
-            end: 'right left',
-            scrub: true,
-          },
-        })
+        gsap.fromTo(
+          img,
+          { xPercent: 0, opacity: 1 },
+          {
+            xPercent: 10,
+            opacity: 0.72,
+            ease: 'none',
+            immediateRender: false,
+            scrollTrigger: {
+              trigger: frame,
+              scroller,
+              horizontal: true,
+              start: 'left left',
+              end: 'right left',
+              scrub: true,
+            },
+          }
+        )
       })
     }, scroller)
 
@@ -90,14 +95,13 @@ function ExpandedProjectModal({
     if (!el) return
     const clamped = Math.max(0, Math.min(slides.length - 1, index))
     el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' })
-    setActiveSlide(clamped)
   }
 
   const handleCarouselScroll = () => {
     const el = carouselRef.current
     if (!el || el.clientWidth === 0) return
     const idx = Math.round(el.scrollLeft / el.clientWidth)
-    if (idx !== activeSlide) setActiveSlide(idx)
+    setActiveSlide((prev) => (idx !== prev ? idx : prev))
   }
 
   return (
@@ -132,7 +136,7 @@ function ExpandedProjectModal({
             ref={carouselRef}
             onScroll={handleCarouselScroll}
             data-lenis-prevent
-            className="no-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth"
+            className="no-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
           >
             {slides.map((asset, idx) => (
               <figure
@@ -535,17 +539,17 @@ export function ProjectsShowcase() {
                       </motion.div>
 
                       <div className="project-card-meta mt-5 flex items-start justify-between gap-4 opacity-0">
-                        <div>
-                          <h3 className="project-card-title-scrub text-xl font-light tracking-tight will-change-transform md:text-2xl">
+                        <div className="project-card-title-scrub will-change-transform">
+                          <h3 className="text-xl font-light tracking-tight md:text-2xl">
                             {project.title}
                           </h3>
                           <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#7a6b57]">
                             {project.location} · {project.year}
                           </p>
                         </div>
-                        <span className="project-card-title-scrub inline-flex items-center gap-1 pt-1 text-[11px] uppercase tracking-[0.2em] text-[#6b1d2f] transition-transform duration-300 will-change-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                        <span className="inline-flex shrink-0 items-center gap-1.5 pt-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#6b1d2f] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:text-sm">
                           View
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                         </span>
                       </div>
                     </button>

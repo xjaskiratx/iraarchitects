@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 import { roomShowcaseItems } from '@/data/studioData'
 import { MediaFrame } from '@/components/media/MediaFrame'
 import { TeamSpotlightStage } from '@/components/sections/TeamSpotlightStage'
@@ -9,6 +10,7 @@ gsap.registerPlugin(ScrollTrigger)
 
 export function RoomShowcase() {
   const containerRef = useRef<HTMLElement | null>(null)
+  const { scrollTo } = useSmoothScroll()
   // First two rooms are replaced by BlueprintRoomVideo and SecondRoomVideo
   const remainingRooms = roomShowcaseItems.slice(2)
   const leadingRooms = remainingRooms.slice(0, -1)
@@ -21,14 +23,20 @@ export function RoomShowcase() {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) return
 
+    const glideTimers: number[] = []
+    let isGliding = false
+
     const ctx = gsap.context(() => {
       const panels = gsap.utils.toArray<HTMLElement>('.room-panel')
 
       panels.forEach((panel, index) => {
         const mediaWrap = panel.querySelector<HTMLElement>('.room-media-zoom')
         const caption = panel.querySelector<HTMLElement>('.room-caption')
+        const isLastRoom = index === panels.length - 1
+        const snapTarget = isLastRoom && panel.parentElement ? panel.parentElement : panel
+        let lastGlideTime = 0
 
-        // Incoming zoom-out (1.24 -> 1.0) + scrollgate lock at 75% from bottom (top 25%)
+        // Incoming zoom-out (1.24 -> 1.0) + Lenis smooth glide to top when 80% scrolled in
         if (mediaWrap) {
           gsap.fromTo(
             mediaWrap,
@@ -37,7 +45,7 @@ export function RoomShowcase() {
               scale: 1,
               ease: 'none',
               scrollTrigger: {
-                trigger: panel,
+                trigger: snapTarget,
                 start: 'top bottom',
                 end: 'top top',
                 scrub: true,
@@ -46,15 +54,19 @@ export function RoomShowcase() {
           )
 
           ScrollTrigger.create({
-            trigger: panel,
-            start: 'top 25%',
-            end: 'top top',
-            snap: {
-              snapTo: 1,
-              duration: 0.35,
-              delay: 0,
-              inertia: false,
-              ease: 'power3.out',
+            trigger: snapTarget,
+            start: 'top 20%',
+            end: 'top 2%',
+            onEnter: () => {
+              const now = Date.now()
+              if (isGliding || now - lastGlideTime < 1400) return
+              isGliding = true
+              lastGlideTime = now
+              scrollTo(snapTarget, { duration: 0.55 })
+              const timer = window.setTimeout(() => {
+                isGliding = false
+              }, 600)
+              glideTimers.push(timer)
             },
           })
         }
@@ -102,6 +114,7 @@ export function RoomShowcase() {
         const p1FullStage = finaleTrack.querySelector<HTMLElement>('.p1-full-stage')
         const p1FullPhoto = finaleTrack.querySelector<HTMLElement>('.p1-full-photo')
         const p1FullText = finaleTrack.querySelector<HTMLElement>('.p1-full-text')
+        const p1BioLines = gsap.utils.toArray<HTMLElement>('.p1-bio-line', finaleTrack)
 
         const p2First = finaleTrack.querySelector<HTMLElement>('.p2-first-name')
         const p2Mid = finaleTrack.querySelector<HTMLElement>('.p2-mid-photo')
@@ -109,6 +122,7 @@ export function RoomShowcase() {
         const p2FullStage = finaleTrack.querySelector<HTMLElement>('.p2-full-stage')
         const p2FullPhoto = finaleTrack.querySelector<HTMLElement>('.p2-full-photo')
         const p2FullText = finaleTrack.querySelector<HTMLElement>('.p2-full-text')
+        const p2BioLines = gsap.utils.toArray<HTMLElement>('.p2-bio-line', finaleTrack)
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -193,6 +207,19 @@ export function RoomShowcase() {
             0.505
           )
         }
+        if (p1BioLines.length > 0) {
+          gsap.set(p1BioLines, { color: 'rgb(112, 109, 104)' })
+          tl.to(
+            p1BioLines,
+            {
+              color: 'rgb(255, 255, 255)',
+              duration: 0.016,
+              stagger: 0.013,
+              ease: 'none',
+            },
+            0.515
+          )
+        }
 
         // 6. Person 2 — 3-part spotlight sweeping left-to-right: First Name -> Photo -> Last Name
         if (p2First) {
@@ -239,6 +266,19 @@ export function RoomShowcase() {
             { yPercent: 52 },
             { yPercent: -22, duration: 0.15, ease: 'none' },
             0.85
+          )
+        }
+        if (p2BioLines.length > 0) {
+          gsap.set(p2BioLines, { color: 'rgb(112, 109, 104)' })
+          tl.to(
+            p2BioLines,
+            {
+              color: 'rgb(255, 255, 255)',
+              duration: 0.018,
+              stagger: 0.018,
+              ease: 'none',
+            },
+            0.86
           )
         }
 
@@ -289,8 +329,11 @@ export function RoomShowcase() {
       }
     }, container)
 
-    return () => ctx.revert()
-  }, [])
+    return () => {
+      glideTimers.forEach((timer) => window.clearTimeout(timer))
+      ctx.revert()
+    }
+  }, [scrollTo])
 
   return (
     <section

@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Pause, Play, Volume2, VolumeX } from 'lucide-react'
 
 export interface RippleOrigin {
   x: number
@@ -23,8 +22,6 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
 
   const [isReadyToReveal, setIsReadyToReveal] = useState(false)
   const [showChromeState, setShowChromeState] = useState(false)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [isMuted, setIsMuted] = useState(true)
 
   const startWithSound = useCallback(
     (allowUnmute = true) => {
@@ -38,30 +35,22 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
       if (allowUnmute && soundEnabledRef.current) {
         video.muted = false
         video.volume = 0.85
-        setIsMuted(false)
       } else {
         video.muted = true
-        setIsMuted(true)
       }
 
       const playPromise = video.play()
       if (playPromise !== undefined) {
-        playPromise
-          .then(() => setIsPlaying(true))
-          .catch(() => {
-            video.muted = true
-            setIsMuted(true)
-            void video
-              .play()
-              .then(() => setIsPlaying(true))
-              .catch(() => {
-                revealedRef.current = true
-                setIsReadyToReveal(true)
-                chromeRevealedRef.current = true
-                setShowChromeState(true)
-                onChromeReveal?.()
-              })
+        playPromise.catch(() => {
+          video.muted = true
+          void video.play().catch(() => {
+            revealedRef.current = true
+            setIsReadyToReveal(true)
+            chromeRevealedRef.current = true
+            setShowChromeState(true)
+            onChromeReveal?.()
           })
+        })
       }
     },
     [isTransitioning, onChromeReveal]
@@ -86,10 +75,7 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
       }
     }
 
-    const onPlaying = () => setIsPlaying(true)
-
     const onEnded = () => {
-      setIsPlaying(false)
       if (!chromeRevealedRef.current) {
         chromeRevealedRef.current = true
         setShowChromeState(true)
@@ -98,11 +84,9 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
     }
 
     video.addEventListener('timeupdate', onTimeUpdate)
-    video.addEventListener('playing', onPlaying)
     video.addEventListener('ended', onEnded)
     return () => {
       video.removeEventListener('timeupdate', onTimeUpdate)
-      video.removeEventListener('playing', onPlaying)
       video.removeEventListener('ended', onEnded)
     }
   }, [onChromeReveal])
@@ -152,38 +136,6 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [isReadyToReveal, isTransitioning, startWithSound])
-
-  const togglePlayback = (e: MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation()
-    const video = videoRef.current
-    if (!video) return
-
-    if (!startedRef.current) {
-      startWithSound(true)
-      return
-    }
-
-    if (video.paused) {
-      void video.play().then(() => setIsPlaying(true)).catch(() => {})
-    } else {
-      video.pause()
-      setIsPlaying(false)
-    }
-  }
-
-  const toggleMute = (e: MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation()
-    const video = videoRef.current
-    if (!video) return
-
-    const nextMuted = !isMuted
-    soundEnabledRef.current = !nextMuted
-    video.muted = nextMuted
-    if (!nextMuted) {
-      video.volume = 0.85
-    }
-    setIsMuted(nextMuted)
-  }
 
   const handleSurfaceClick = (e: MouseEvent<HTMLElement>) => {
     if (isTransitioning) return
@@ -280,15 +232,18 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
           showChrome ? 'pointer-events-auto' : 'pointer-events-none'
         }`}
       >
-        <nav aria-label="Primary" className="hidden items-center gap-8 text-xs uppercase tracking-[0.2em] md:flex">
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-9 text-sm font-semibold uppercase tracking-[0.16em] md:flex md:text-[15px]"
+        >
           <a href="#rooms" className="transition-opacity hover:opacity-75">
             Rooms
           </a>
+          <a href="#projects" className="transition-opacity hover:opacity-75">
+            Projects
+          </a>
           <a href="#services" className="transition-opacity hover:opacity-75">
             Services
-          </a>
-          <a href="#studio" className="transition-opacity hover:opacity-75">
-            Studio
           </a>
           <a href="#contact" className="transition-opacity hover:opacity-75">
             Contact
@@ -316,26 +271,6 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
           <h1 className="mt-3 text-4xl font-light leading-[1.08] tracking-tight text-[var(--arch-ivory)] md:text-6xl">
             From raw ground to quiet, enduring form.
           </h1>
-        </div>
-
-        <div className="flex items-center gap-3 self-start md:self-end md:pr-20">
-          <button
-            type="button"
-            onClick={toggleMute}
-            aria-label={isMuted ? 'Unmute intro audio' : 'Mute intro audio'}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/35 text-[var(--arch-ivory)] backdrop-blur-sm transition-colors hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={togglePlayback}
-            aria-label={isPlaying ? 'Pause background video' : 'Play background video'}
-            className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-black/35 text-[var(--arch-ivory)] backdrop-blur-sm transition-colors hover:bg-black/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-          >
-            {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          </button>
         </div>
       </motion.div>
     </section>

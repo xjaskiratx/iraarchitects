@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
@@ -36,20 +36,41 @@ export function SmoothScrollProvider({ children }: SmoothScrollProviderProps) {
     }
   }, [])
 
-  const lockScroll = () => {
+  const lockScroll = useCallback(() => {
     lenisRef.current?.stop()
     document.documentElement.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
-  }
+  }, [])
 
-  const unlockScroll = () => {
+  const unlockScroll = useCallback(() => {
     document.documentElement.style.overflow = ''
     document.body.style.overflow = ''
     lenisRef.current?.start()
-  }
+  }, [])
+
+  const scrollTo = useCallback((target: string | HTMLElement, options?: { duration?: number }) => {
+    document.documentElement.style.overflow = ''
+    document.body.style.overflow = ''
+    const lenis = lenisRef.current
+    if (lenis) {
+      lenis.start()
+      lenis.scrollTo(target, {
+        duration: options?.duration ?? 1.0,
+        force: true,
+      })
+      return
+    }
+    const el = typeof target === 'string' ? document.querySelector(target) : target
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [])
+
+  const contextValue = useMemo(
+    () => ({ lockScroll, unlockScroll, scrollTo }),
+    [lockScroll, unlockScroll, scrollTo]
+  )
 
   return (
-    <SmoothScrollContext.Provider value={{ lockScroll, unlockScroll }}>
+    <SmoothScrollContext.Provider value={contextValue}>
       {children}
     </SmoothScrollContext.Provider>
   )

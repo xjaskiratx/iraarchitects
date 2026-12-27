@@ -77,7 +77,7 @@ export function StatsSection() {
     }
     window.addEventListener('keydown', onKeyDown)
 
-    const shineTimer = window.setTimeout(() => setModalShine(true), 280)
+    const shineTimer = window.setTimeout(() => setModalShine(true), 520)
 
     return () => {
       window.clearTimeout(shineTimer)
@@ -99,11 +99,11 @@ export function StatsSection() {
       const bgTargets = projectsEl ? [projectsEl, section] : section
       const spotlights = gsap.utils.toArray<HTMLElement>('.stat-spotlight', section)
       const statWraps = gsap.utils.toArray<HTMLElement>('.stat-swap-wrap', section)
-      const awardTiles = gsap.utils.toArray<HTMLElement>('.award-tile', section)
+      const awardWraps = gsap.utils.toArray<HTMLElement>('.award-tile-wrap', section)
 
-      gsap.set(spotlights, { autoAlpha: 0, maskPosition: '0% 0%' })
-      gsap.set(statWraps, { rotateY: 0, autoAlpha: 1, pointerEvents: 'auto' })
-      gsap.set(awardTiles, { autoAlpha: 0, rotateY: -45, pointerEvents: 'none' })
+      gsap.set(spotlights, { autoAlpha: 0, maskPosition: '0% 0%', webkitMaskPosition: '0% 0%' })
+      gsap.set(statWraps, { rotateY: 0, autoAlpha: 1, transformPerspective: 1000 })
+      gsap.set(awardWraps, { autoAlpha: 0, rotateY: -45, transformPerspective: 1000 })
 
       // 1. Seamless beige (#e8dfd1) -> black (#050504) fade
       gsap.fromTo(
@@ -123,6 +123,7 @@ export function StatsSection() {
 
       // 2. Single deterministic, fully reversible scrub timeline
       let hasShined = false
+      const awardGridEl = section.querySelector<HTMLElement>('.award-grid-layer')
 
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -132,6 +133,9 @@ export function StatsSection() {
           scrub: true,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
+            if (awardGridEl) {
+              awardGridEl.style.pointerEvents = self.progress >= 0.48 ? 'auto' : 'none'
+            }
             if (self.progress >= 0.68 && !hasShined) {
               hasShined = true
               setShineTriggered(true)
@@ -147,7 +151,13 @@ export function StatsSection() {
       spotlights.forEach((el, idx) => {
         tl.to(
           el,
-          { autoAlpha: 1, maskPosition: '0% 100%', duration: 0.1, ease: 'power1.out' },
+          {
+            autoAlpha: 1,
+            maskPosition: '0% 100%',
+            webkitMaskPosition: '0% 100%',
+            duration: 0.1,
+            ease: 'power1.out',
+          },
           idx * 0.04
         )
       })
@@ -161,7 +171,6 @@ export function StatsSection() {
         {
           rotateY: 45,
           autoAlpha: 0,
-          pointerEvents: 'none',
           stagger: 0.025,
           duration: 0.14,
           ease: 'power2.in',
@@ -169,13 +178,12 @@ export function StatsSection() {
         0.24
       )
 
-      // Award tiles rotate & fade in cleanly after stats have disappeared
+      // Award tile wrappers rotate & fade in cleanly (decoupled from Framer Motion buttons)
       tl.to(
-        awardTiles,
+        awardWraps,
         {
           rotateY: 0,
           autoAlpha: 1,
-          pointerEvents: 'auto',
           stagger: 0.04,
           duration: 0.15,
           ease: 'power2.out',
@@ -221,55 +229,76 @@ export function StatsSection() {
           ))}
         </div>
 
-        {/* 4 Award / Magazine mention tiles (clickable to bring front & center) */}
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 md:px-12">
+        {/* 4 Award / Magazine mention tiles (GSAP animates wrapper; Framer Motion owns inner button) */}
+        <div className="award-grid-layer pointer-events-none absolute inset-0 flex items-center justify-center px-6 md:px-12">
           <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {RECOGNITIONS.map((item, idx) => (
-              <motion.button
-                key={item.id}
-                type="button"
-                layoutId={`award-tile-${item.id}`}
-                onClick={() => setSelectedAward(item)}
-                className="award-tile pointer-events-auto relative flex cursor-pointer flex-col justify-between overflow-hidden border border-white/25 bg-white/[0.07] p-6 text-left transition-colors hover:border-[#b8793b]/70 hover:bg-white/[0.11] will-change-transform md:p-7"
-              >
-                {/* Diagonal shine sweeping through all tiles once shown */}
-                <span
-                  aria-hidden="true"
-                  className={`shine-overlay pointer-events-none absolute inset-0 ${
-                    shineTriggered ? 'shine-overlay-active' : ''
+            {RECOGNITIONS.map((item, idx) => {
+              const isOtherDimmed = selectedAward !== null && selectedAward.id !== item.id
+              return (
+                <div
+                  key={item.id}
+                  className={`award-tile-wrap transition-[filter,opacity] duration-300 will-change-transform ${
+                    isOtherDimmed ? 'opacity-55 blur-[4px]' : ''
                   }`}
-                  style={{ animationDelay: `${idx * 90}ms` }}
-                />
-                <div className="relative z-10 flex w-full items-center justify-between text-[11px] uppercase tracking-[0.24em] text-[#b8793b]">
-                  <span>{item.publication}</span>
-                  <span>{item.year}</span>
+                >
+                  <motion.button
+                    type="button"
+                    layoutId={`award-tile-${item.id}`}
+                    onClick={() => setSelectedAward(item)}
+                    className="award-tile relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden border border-white/25 bg-white/[0.07] p-6 text-left transition-colors hover:border-[#b8793b]/70 hover:bg-white/[0.11] md:p-7"
+                  >
+                    {/* Diagonal shine sweeping through all tiles once shown */}
+                    <span
+                      aria-hidden="true"
+                      className={`shine-overlay pointer-events-none absolute inset-0 ${
+                        shineTriggered ? 'shine-overlay-active' : ''
+                      }`}
+                      style={{ animationDelay: `${idx * 90}ms` }}
+                    />
+                    <div className="relative z-10 flex w-full items-center justify-between text-[11px] uppercase tracking-[0.24em] text-[#b8793b]">
+                      <span>{item.publication}</span>
+                      <span>{item.year}</span>
+                    </div>
+                    <h3 className="relative z-10 mt-10 text-lg font-light leading-snug text-[var(--arch-ivory)]/90">
+                      {item.title}
+                    </h3>
+                  </motion.button>
                 </div>
-                <h3 className="relative z-10 mt-10 text-lg font-light leading-snug text-[var(--arch-ivory)]/90">
-                  {item.title}
-                </h3>
-              </motion.button>
-            ))}
+              )
+            })}
           </div>
         </div>
       </div>
 
-      {/* Centered Award Modal — keeps the other 3 awards visibly blurred behind */}
+      {/* Centered Award Modal — spins 360° to the front while the other awards stay blurred behind */}
       <AnimatePresence>
         {selectedAward && (
           <motion.div
             key="award-backdrop"
+            data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={() => setSelectedAward(null)}
-            className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-black/30 px-6 backdrop-blur-md"
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            style={{ perspective: 1200 }}
+            className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center bg-black/35 px-6 backdrop-blur-md"
           >
             <motion.div
               layoutId={`award-tile-${selectedAward.id}`}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ rotateY: 0, scale: 0.92 }}
+              animate={{ rotateY: 360, scale: 1 }}
+              exit={{ rotateY: 0, scale: 0.92, opacity: 0 }}
+              transition={{
+                layout: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+                rotateY: { duration: 0.72, ease: [0.22, 1, 0.36, 1] },
+                scale: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
+              }}
+              style={{ transformPerspective: 1200, transformStyle: 'preserve-3d' }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-xl cursor-default overflow-hidden border border-[#b8793b]/45 bg-[#11100e] p-8 text-[var(--arch-ivory)] shadow-2xl md:p-12"
+              className="relative w-full max-w-xl cursor-default overflow-hidden border border-[#b8793b]/45 bg-[#11100e] p-8 text-[var(--arch-ivory)] shadow-2xl will-change-transform md:p-12"
             >
               {/* Diagonal light striking through on arrival */}
               <span
