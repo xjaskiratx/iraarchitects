@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
+import { Link } from 'react-router-dom'
 
 export interface RippleOrigin {
   x: number
@@ -236,18 +237,18 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
           aria-label="Primary"
           className="hidden items-center gap-9 text-sm font-semibold uppercase tracking-[0.16em] md:flex md:text-[15px]"
         >
-          <a href="#rooms" className="transition-opacity hover:opacity-75">
+          <Link to="/rooms" className="transition-opacity hover:opacity-75">
             Rooms
-          </a>
-          <a href="#projects" className="transition-opacity hover:opacity-75">
+          </Link>
+          <Link to="/projects" className="transition-opacity hover:opacity-75">
             Projects
-          </a>
-          <a href="#services" className="transition-opacity hover:opacity-75">
+          </Link>
+          <Link to="/services" className="transition-opacity hover:opacity-75">
             Services
-          </a>
-          <a href="#contact" className="transition-opacity hover:opacity-75">
+          </Link>
+          <Link to="/contact" className="transition-opacity hover:opacity-75">
             Contact
-          </a>
+          </Link>
         </nav>
       </motion.header>
 

@@ -116,7 +116,7 @@ interface AmbientAudioEngineProps {
   hideToggle?: boolean
 }
 
-const TARGET_MASTER_GAIN = 0.085
+const TARGET_MASTER_GAIN = 0.18
 
 export function AmbientAudioEngine({ isHero, hideToggle = false }: AmbientAudioEngineProps) {
   const [isMuted, setIsMuted] = useState(false)
@@ -149,22 +149,19 @@ export function AmbientAudioEngine({ isHero, hideToggle = false }: AmbientAudioE
     if (!ctx) return
 
     const now = ctx.currentTime
-    const fadeSec = 1.4
 
     ;(Object.keys(SECTION_SOUNDS) as SectionSoundId[]).forEach((id) => {
       const gainNode = sectionGainsRef.current[id]
       if (!gainNode) return
       const targetLevel = id === target ? SECTION_SOUNDS[id].level : 0
       gainNode.gain.cancelScheduledValues(now)
-      gainNode.gain.setValueAtTime(gainNode.gain.value, now)
-      gainNode.gain.linearRampToValueAtTime(targetLevel, now + fadeSec)
+      gainNode.gain.setTargetAtTime(targetLevel, now, 0.35)
     })
   }
 
   const initAudio = () => {
-    const isTabActive = !document.hidden && document.hasFocus()
     if (ctxRef.current) {
-      if (isTabActive && ctxRef.current.state === 'suspended') {
+      if (!document.hidden && !isMutedRef.current && ctxRef.current.state === 'suspended') {
         void ctxRef.current.resume().catch(() => {})
       }
       return
@@ -227,14 +224,14 @@ export function AmbientAudioEngine({ isHero, hideToggle = false }: AmbientAudioE
       sectionGainsRef.current[id] = sectionGain
     })
 
-    if (isTabActive && ctx.state === 'suspended') {
+    if (!document.hidden && ctx.state === 'suspended') {
       void ctx.resume().catch(() => {})
-    } else if (!isTabActive && ctx.state === 'running') {
+    } else if (document.hidden && ctx.state === 'running') {
       void ctx.suspend().catch(() => {})
     }
   }
 
-  // Start silently upon the first user gesture and pause whenever the tab/window is inactive
+  // Start upon the first real user gesture and pause only when the tab is hidden
   useEffect(() => {
     const unlock = () => {
       initAudio()
@@ -243,31 +240,25 @@ export function AmbientAudioEngine({ isHero, hideToggle = false }: AmbientAudioE
     const syncVisibility = () => {
       const ctx = ctxRef.current
       if (!ctx) return
-      if (document.hidden || !document.hasFocus()) {
+      if (document.hidden) {
         if (ctx.state === 'running') {
           void ctx.suspend().catch(() => {})
         }
-      } else if (ctx.state === 'suspended') {
+      } else if (!isMutedRef.current && ctx.state === 'suspended') {
         void ctx.resume().catch(() => {})
       }
     }
 
     window.addEventListener('pointerdown', unlock, { passive: true })
     window.addEventListener('keydown', unlock, { passive: true })
-    window.addEventListener('wheel', unlock, { passive: true })
     window.addEventListener('touchstart', unlock, { passive: true })
     document.addEventListener('visibilitychange', syncVisibility)
-    window.addEventListener('blur', syncVisibility)
-    window.addEventListener('focus', syncVisibility)
 
     return () => {
       window.removeEventListener('pointerdown', unlock)
       window.removeEventListener('keydown', unlock)
-      window.removeEventListener('wheel', unlock)
       window.removeEventListener('touchstart', unlock)
       document.removeEventListener('visibilitychange', syncVisibility)
-      window.removeEventListener('blur', syncVisibility)
-      window.removeEventListener('focus', syncVisibility)
       if (ctxRef.current) {
         void ctxRef.current.close().catch(() => {})
         ctxRef.current = null

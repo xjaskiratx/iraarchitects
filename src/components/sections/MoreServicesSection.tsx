@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -168,18 +169,6 @@ const SERVICE_ROWS: ServiceRow[] = [
       'Realistic architectural renderings and conceptual visualizations that bring design ideas to life before execution.',
     tiles: [
       {
-        id: 'tile-3d-1',
-        serviceName: '3D Visualization',
-        title: 'Concept Rendering',
-        subtitle: '05 — 3D Visualization',
-        description:
-          'Realistic architectural renderings and conceptual visualizations that bring design ideas to life before execution.',
-        src: '/media/images/hero-intro-poster.jpg',
-        alt: 'Photorealistic architectural 3D render',
-        width: 1280,
-        height: 720,
-      },
-      {
         id: 'tile-3d-2',
         serviceName: '3D Visualization',
         title: 'Material & Light Study',
@@ -267,18 +256,6 @@ const SERVICE_ROWS: ServiceRow[] = [
       'Design coordination, technical guidance, and site supervision to maintain quality and design integrity throughout execution.',
     tiles: [
       {
-        id: 'tile-pm-1',
-        serviceName: 'Project Management & Site Supervision',
-        title: 'Technical Coordination',
-        subtitle: '08 — Project Management & Site Supervision',
-        description:
-          'Design coordination, technical guidance, and site supervision to maintain quality and design integrity throughout execution.',
-        src: '/media/images/new-room-poster.jpg',
-        alt: 'Architectural construction and detailing coordination',
-        width: 1280,
-        height: 720,
-      },
-      {
         id: 'tile-pm-2',
         serviceName: 'Project Management & Site Supervision',
         title: 'Execution Quality Control',
@@ -299,18 +276,6 @@ const SERVICE_ROWS: ServiceRow[] = [
     description:
       'End-to-end design and execution services, from initial concept development to final project handover.',
     tiles: [
-      {
-        id: 'tile-tk-1',
-        serviceName: 'Turnkey Solutions',
-        title: 'Concept to Handover',
-        subtitle: '09 — Turnkey Solutions',
-        description:
-          'End-to-end design and execution services, from initial concept development to final project handover.',
-        src: '/media/images/second-room-poster.jpg',
-        alt: 'Completed turnkey interior suite',
-        width: 1280,
-        height: 720,
-      },
       {
         id: 'tile-tk-2',
         serviceName: 'Turnkey Solutions',
@@ -591,14 +556,17 @@ export function MoreServicesSection() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {selectedTile && (
-          <ExpandedServiceModal
-            tile={selectedTile}
-            onClose={() => setSelectedTile(null)}
-          />
-        )}
-      </AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
+          {selectedTile && (
+            <ExpandedServiceModal
+              tile={selectedTile}
+              onClose={() => setSelectedTile(null)}
+            />
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </section>
   )
 }

@@ -258,7 +258,7 @@ export function ContactSection() {
       ref={sectionRef}
       id="contact"
       aria-label="Connect with the studio"
-      className="relative z-30 flex h-screen min-h-[680px] w-full flex-col justify-between overflow-hidden bg-[#0b0a09] text-[var(--arch-ivory)]"
+      className="relative z-30 flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#0b0a09] text-[var(--arch-ivory)]"
     >
       {/* Full-screen house background with parallax zoom-out */}
       <div className="contact-bg-zoom pointer-events-none absolute inset-0 will-change-transform">
@@ -276,10 +276,10 @@ export function ContactSection() {
         className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-[#2a0c14]/35 to-black/55"
       />
 
-      {/* Centered frosted-glass form panel (spacious layout within 100vh) */}
-      <div className="relative z-10 flex w-full flex-1 items-center justify-center px-6 py-4 md:px-12 md:py-6">
-        <div className="w-full max-w-2xl rounded-3xl border border-white/20 bg-black/40 p-7 shadow-2xl backdrop-blur-xl md:p-10">
-          <h2 className="mb-6 text-center text-3xl font-light tracking-tight md:text-4xl">
+      {/* Centered frosted-glass form panel (cleared cleanly below the fixed navbar and above the footer) */}
+      <div className="relative z-10 flex w-full flex-1 items-center justify-center px-6 pb-4 pt-20 md:px-12 md:pb-6 md:pt-24">
+        <div className="w-full max-w-2xl rounded-3xl border border-white/20 bg-black/40 p-6 shadow-2xl backdrop-blur-xl md:p-8">
+          <h2 className="mb-5 text-center text-3xl font-light tracking-tight md:text-4xl">
             Get in Touch
           </h2>
 

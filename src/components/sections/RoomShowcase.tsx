@@ -8,13 +8,13 @@ import { TeamSpotlightStage } from '@/components/sections/TeamSpotlightStage'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export function RoomShowcase() {
+export function RoomShowcase({ showTeamSpotlight = true }: { showTeamSpotlight?: boolean }) {
   const containerRef = useRef<HTMLElement | null>(null)
   const { scrollTo } = useSmoothScroll()
   // First two rooms are replaced by BlueprintRoomVideo and SecondRoomVideo
   const remainingRooms = roomShowcaseItems.slice(2)
-  const leadingRooms = remainingRooms.slice(0, -1)
-  const lastRoom = remainingRooms[remainingRooms.length - 1]
+  const leadingRooms = showTeamSpotlight ? remainingRooms.slice(0, -1) : remainingRooms
+  const lastRoom = showTeamSpotlight ? remainingRooms[remainingRooms.length - 1] : null
 
   useEffect(() => {
     const container = containerRef.current
@@ -102,7 +102,9 @@ export function RoomShowcase() {
       })
 
       // Final room dimming -> bronze-gold word-by-word rotate -> architect spotlight sequence
-      const finaleTrack = container.querySelector<HTMLElement>('.finale-scroll-track')
+      const finaleTrack = showTeamSpotlight
+        ? container.querySelector<HTMLElement>('.finale-scroll-track')
+        : null
       if (finaleTrack) {
         const dimLayer = finaleTrack.querySelector<HTMLElement>('.room-dim-layer')
         const lastCaption = finaleTrack.querySelector<HTMLElement>('.room-caption')
@@ -333,7 +335,7 @@ export function RoomShowcase() {
       glideTimers.forEach((timer) => window.clearTimeout(timer))
       ctx.revert()
     }
-  }, [scrollTo])
+  }, [scrollTo, showTeamSpotlight])
 
   return (
     <section
@@ -392,45 +394,47 @@ export function RoomShowcase() {
       ))}
 
       {/* Room 5 + Sticky Finale Track: dims itself into bronze text and architect spotlight */}
-      <div className="finale-scroll-track relative h-[620vh] w-full">
-        <article className="room-panel sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[var(--arch-charcoal)]">
-          <div className="room-media-zoom absolute inset-0 will-change-transform">
-            <MediaFrame asset={lastRoom.media} className="h-full w-full object-cover" />
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/40"
-          />
-
-          <div className="room-topbar relative z-10 flex items-center justify-between px-6 py-6 md:px-12 md:py-8">
-            <span className="text-xs uppercase tracking-[0.28em] text-[var(--arch-ivory)]/85">
-              IRA Space Architects — Inside the Spaces
-            </span>
-            <span className="text-xs uppercase tracking-[0.24em] text-[var(--arch-ivory)]/75">
-              {lastRoom.number} / 0{roomShowcaseItems.length}
-            </span>
-          </div>
-
-          <div className="room-caption relative z-10 grid gap-6 px-6 pb-12 md:grid-cols-12 md:items-end md:px-12 md:pb-14">
-            <div className="md:col-span-7">
-              <p className="text-xs uppercase tracking-[0.24em] text-[var(--arch-ivory)]/75">
-                {lastRoom.projectName} — {lastRoom.location}
-              </p>
-              <h2 className="mt-3 text-4xl font-light tracking-tight text-[var(--arch-ivory)] md:text-6xl">
-                {lastRoom.roomName}
-              </h2>
+      {showTeamSpotlight && lastRoom && (
+        <div className="finale-scroll-track relative h-[620vh] w-full">
+          <article className="room-panel sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[var(--arch-charcoal)]">
+            <div className="room-media-zoom absolute inset-0 will-change-transform">
+              <MediaFrame asset={lastRoom.media} className="h-full w-full object-cover" />
             </div>
-            <div className="md:col-span-5 md:text-right">
-              <p className="max-w-md text-sm leading-relaxed text-[var(--arch-ivory)]/85 md:ml-auto">
-                {lastRoom.description}
-              </p>
-            </div>
-          </div>
 
-          <TeamSpotlightStage />
-        </article>
-      </div>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/40"
+            />
+
+            <div className="room-topbar relative z-10 flex items-center justify-between px-6 py-6 md:px-12 md:py-8">
+              <span className="text-xs uppercase tracking-[0.28em] text-[var(--arch-ivory)]/85">
+                IRA Space Architects — Inside the Spaces
+              </span>
+              <span className="text-xs uppercase tracking-[0.24em] text-[var(--arch-ivory)]/75">
+                {lastRoom.number} / 0{roomShowcaseItems.length}
+              </span>
+            </div>
+
+            <div className="room-caption relative z-10 grid gap-6 px-6 pb-12 md:grid-cols-12 md:items-end md:px-12 md:pb-14">
+              <div className="md:col-span-7">
+                <p className="text-xs uppercase tracking-[0.24em] text-[var(--arch-ivory)]/75">
+                  {lastRoom.projectName} — {lastRoom.location}
+                </p>
+                <h2 className="mt-3 text-4xl font-light tracking-tight text-[var(--arch-ivory)] md:text-6xl">
+                  {lastRoom.roomName}
+                </h2>
+              </div>
+              <div className="md:col-span-5 md:text-right">
+                <p className="max-w-md text-sm leading-relaxed text-[var(--arch-ivory)]/85 md:ml-auto">
+                  {lastRoom.description}
+                </p>
+              </div>
+            </div>
+
+            <TeamSpotlightStage />
+          </article>
+        </div>
+      )}
     </section>
   )
 }

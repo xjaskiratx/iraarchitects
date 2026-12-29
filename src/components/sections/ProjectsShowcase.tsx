@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -274,7 +275,7 @@ function ExpandedProjectModal({
   )
 }
 
-export function ProjectsShowcase() {
+export function ProjectsShowcase({ standalone = false }: { standalone?: boolean }) {
   const sectionRef = useRef<HTMLElement | null>(null)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
   const { lockScroll, unlockScroll } = useSmoothScroll()
@@ -463,30 +464,35 @@ export function ProjectsShowcase() {
       }
 
       // Fade #rooms (the finale track & dimmed layer) + #projects together early & quickly (no seam, no delay)
-      const roomsEl = document.getElementById('rooms')
-      const bgTargets = [section, roomsEl, dimLayer].filter(Boolean) as HTMLElement[]
+      if (standalone) {
+        gsap.set(section, { backgroundColor: '#e8dfd1' })
+        triggerBeigeContentReveal()
+      } else {
+        const roomsEl = document.getElementById('rooms')
+        const bgTargets = [section, roomsEl, dimLayer].filter(Boolean) as HTMLElement[]
 
-      gsap.fromTo(
-        bgTargets,
-        { backgroundColor: '#050504' },
-        {
-          backgroundColor: '#e8dfd1',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 80%',
-            end: 'top 45%',
-            scrub: true,
-            onLeave: triggerBeigeContentReveal,
-            onEnterBack: resetOnScrollBack,
-            onLeaveBack: resetOnScrollBack,
-          },
-        }
-      )
+        gsap.fromTo(
+          bgTargets,
+          { backgroundColor: '#050504' },
+          {
+            backgroundColor: '#e8dfd1',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 80%',
+              end: 'top 45%',
+              scrub: true,
+              onLeave: triggerBeigeContentReveal,
+              onEnterBack: resetOnScrollBack,
+              onLeaveBack: resetOnScrollBack,
+            },
+          }
+        )
+      }
     }, section)
 
     return () => ctx.revert()
-  }, [])
+  }, [standalone])
 
   // Group projects into rows of 2 columns
   const rows: Project[][] = []
@@ -499,7 +505,7 @@ export function ProjectsShowcase() {
       id="projects"
       ref={sectionRef}
       aria-label="Selected architectural projects"
-      className="relative z-30 bg-[#050504] text-[#181715]"
+      className={`relative z-30 text-[#181715] ${standalone ? 'bg-[#e8dfd1]' : 'bg-[#050504]'}`}
     >
       <div className="mx-auto max-w-7xl px-6 pb-28 pt-24 md:px-12 md:pb-36 md:pt-28">
         {/* Studio Practice Overview */}
@@ -621,14 +627,17 @@ export function ProjectsShowcase() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {selectedProject && (
-          <ExpandedProjectModal
-            project={selectedProject}
-            onClose={() => setSelectedProject(null)}
-          />
-        )}
-      </AnimatePresence>
+      {createPortal(
+        <AnimatePresence>
+          {selectedProject && (
+            <ExpandedProjectModal
+              project={selectedProject}
+              onClose={() => setSelectedProject(null)}
+            />
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
     </section>
   )
 }
