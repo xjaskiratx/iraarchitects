@@ -266,7 +266,7 @@ export function HeroIntro({ onEnter, onChromeReveal, isTransitioning }: HeroIntr
       >
         <div className="max-w-2xl">
           <p className="text-xs uppercase tracking-[0.26em] text-[var(--arch-ivory)]/80">
-            Architecture &amp; Spatial Design
+            IRA Space Architects — Bespoke Architecture &amp; Luxury Interiors
           </p>
           <h1 className="mt-3 text-4xl font-light leading-[1.08] tracking-tight text-[var(--arch-ivory)] md:text-6xl">
             From raw ground to quiet, enduring form.

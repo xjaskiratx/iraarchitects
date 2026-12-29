@@ -96,39 +96,53 @@ export function TeamSpotlightStage() {
           />
         </div>
 
-        <div className="p1-full-text relative z-10 flex h-full flex-col justify-end gap-8 px-6 pb-[10vh] will-change-transform md:flex-row md:items-end md:gap-0 md:px-12">
-          <div className="flex w-fit shrink-0 flex-col items-start p-0 text-left md:pr-6">
+        <div className="p1-full-text relative z-10 flex h-full flex-col justify-end gap-8 px-6 pb-[8vh] will-change-transform md:flex-row md:items-end md:gap-0 md:px-12">
+          <div className="flex w-fit shrink-0 flex-col items-start p-0 text-left md:pr-8">
             <p className="text-xs leading-none uppercase tracking-[0.28em] text-[#b8793b]">
-              Principal Architect &amp; Co-Founder
+              Founder &amp; Principal Architect
             </p>
-            <h3 className="p1-name-heading font-sans bronze-gold-text -ml-[0.06em] mt-2 text-5xl font-light uppercase leading-[0.85] tracking-tight sm:text-7xl lg:text-8xl">
-              Keshav Gupta
+            <h3 className="p1-name-heading font-sans bronze-gold-text -ml-[0.06em] mt-2 text-4xl font-light uppercase leading-[0.88] tracking-tight sm:text-6xl lg:text-7xl">
+              Ar. Keshav Gupta
             </h3>
           </div>
 
-          <div className="flex-1 space-y-4 p-0 text-justify md:border-l md:border-l-white/20 md:pl-6">
-            <p className="text-base font-light leading-relaxed md:text-lg">
+          <div className="flex-1 space-y-3 p-0 text-left md:border-l md:border-l-white/20 md:pl-8">
+            <p className="text-sm font-light leading-relaxed md:text-[15px]">
               <span className="p1-bio-line block text-[#706d68]">
-                For over a decade, Keshav has approached architecture as quiet choreography—
-              </span>
-              <span className="p1-bio-line block text-[#706d68]">
-                shaping daylight, raw stone, and timber so every threshold feels inevitable
-              </span>
-              <span className="p1-bio-line block text-[#706d68]">
-                rather than imposed.
+                Ar. Keshav Gupta is the Founder and Principal Architect of IRA Space Architects,
+                spearheading the studio’s creative vision, architectural discourse, and design
+                philosophy. His architectural approach is characterised by a discerning
+                understanding of spatial composition, contextual nuances, material articulation,
+                and the interplay between form and function.
               </span>
             </p>
-            <p className="text-base font-light leading-relaxed md:text-lg">
+            <p className="text-sm font-light leading-relaxed md:text-[15px]">
               <span className="p1-bio-line block text-[#706d68]">
-                Leading a multidisciplinary studio of architects, interior craftspeople, and
-              </span>
-              <span className="p1-bio-line block text-[#706d68]">
-                structural thinkers, his practice bridges regional materiality with disciplined
-              </span>
-              <span className="p1-bio-line block text-[#706d68]">
-                modern geometry across residences and cultural spaces.
+                As the creative force behind the practice, he advocates an architecture that
+                transcends aesthetic expression to establish a profound dialogue between the built
+                environment and human experience. His design methodology synthesises conceptual
+                rigour, tectonic sensitivity, and meticulous detailing, translating architectural
+                intent into coherent and evocative built forms.
               </span>
             </p>
+            <p className="text-sm font-light leading-relaxed md:text-[15px]">
+              <span className="p1-bio-line block text-[#706d68]">
+                Under his leadership, IRA Space Architects aspires to cultivate a distinctive
+                architectural language — one that reconciles contemporary sensibilities with
+                enduring design principles, understated sophistication, and an uncompromising
+                pursuit of architectural excellence.
+              </span>
+            </p>
+            <blockquote className="border-l border-[#b8793b]/60 pl-4 pt-1">
+              <p className="p1-bio-line font-display text-lg font-light italic leading-snug text-[#706d68] md:text-xl">
+                “Architecture, to me, is not merely the articulation of built form, but the
+                orchestration of space, light, materiality, and human emotion into an experience
+                that transcends time.”
+              </p>
+              <footer className="p1-bio-line mt-1.5 text-[10px] uppercase tracking-[0.22em] text-[#706d68]">
+                — Ar. Keshav Gupta, Founder &amp; Principal Architect, IRA Space Architects
+              </footer>
+            </blockquote>
           </div>
         </div>
       </div>
@@ -184,31 +198,51 @@ export function TeamSpotlightStage() {
           />
         </div>
 
-        <div className="p2-full-text relative z-10 flex h-full flex-col justify-end gap-8 px-6 pb-[10vh] will-change-transform md:flex-row md:items-end md:gap-0 md:px-12">
-          <div className="order-2 flex-1 space-y-4 p-0 text-justify md:order-1 md:border-r md:border-r-white/20 md:pr-6">
-            <p className="text-base font-light leading-relaxed md:text-lg">
+        <div className="p2-full-text relative z-10 flex h-full flex-col justify-end gap-8 px-6 pb-[8vh] will-change-transform md:flex-row md:items-end md:gap-0 md:px-12">
+          <div className="order-2 flex-1 space-y-3 p-0 text-left md:order-1 md:border-r md:border-r-white/20 md:pr-8">
+            <p className="text-sm font-light leading-relaxed md:text-[15px]">
               <span className="p2-bio-line block text-[#706d68]">
-                Sakshi directs the studio’s interior architecture and material curation,
-              </span>
-              <span className="p2-bio-line block text-[#706d68]">
-                translating structural clarity into tactile, deeply livable environments.
-              </span>
-            </p>
-            <p className="text-base font-light leading-relaxed md:text-lg">
-              <span className="p2-bio-line block text-[#706d68]">
-                With a focus on bespoke joinery, natural patinas, and quiet spatial proportion,
-              </span>
-              <span className="p2-bio-line block text-[#706d68]">
-                her work ensures every room carries warmth, stillness, and enduring character.
+                Sakshi Gupta is the Co-Founder, Director, and Interior Designer at IRA Space
+                Architects, instrumental in shaping the studio’s creative direction and interior
+                design vocabulary. Her practice is underpinned by a nuanced understanding of
+                spatial articulation, material phenomenology, chromatic harmony, and the
+                experiential qualities of interior environments.
               </span>
             </p>
+            <p className="text-sm font-light leading-relaxed md:text-[15px]">
+              <span className="p2-bio-line block text-[#706d68]">
+                Her design methodology explores the interplay of scale, proportion, texture, and
+                illumination, orchestrating interiors that embody a distinct sense of identity and
+                understated opulence. Through a discerning approach to material curation, bespoke
+                detailing, and compositional coherence, she translates conceptual narratives into
+                immersive spatial experiences.
+              </span>
+            </p>
+            <p className="text-sm font-light leading-relaxed md:text-[15px]">
+              <span className="p2-bio-line block text-[#706d68]">
+                As Co-Founder and Director, she champions a design philosophy where aesthetic
+                refinement converges with functional precision, craftsmanship, and emotional
+                resonance, creating interiors that transcend fleeting trends and embody an
+                enduring sense of sophistication.
+              </span>
+            </p>
+            <blockquote className="border-l border-[#b8793b]/60 pl-4 pt-1">
+              <p className="p2-bio-line font-display text-lg font-light italic leading-snug text-[#706d68] md:text-xl">
+                “To me, interior design is the art of orchestrating materiality, light, texture,
+                and emotion into a harmonious spatial narrative — one that reflects individuality,
+                evokes a sense of belonging, and embodies timeless sophistication.”
+              </p>
+              <footer className="p2-bio-line mt-1.5 text-[10px] uppercase tracking-[0.22em] text-[#706d68]">
+                — Sakshi Gupta, Co-Founder, Director &amp; Interior Designer, IRA Space Architects
+              </footer>
+            </blockquote>
           </div>
 
-          <div className="order-1 flex w-fit shrink-0 flex-col items-start p-0 text-left md:order-2 md:pl-6">
+          <div className="order-1 flex w-fit shrink-0 flex-col items-start p-0 text-left md:order-2 md:pl-8">
             <p className="text-xs leading-none uppercase tracking-[0.28em] text-[#b8793b]">
-              Design Director &amp; Co-Founder
+              Co-Founder, Director &amp; Interior Designer
             </p>
-            <h3 className="p2-name-heading font-sans bronze-gold-text -ml-[0.04em] mt-2 text-5xl font-light uppercase leading-[0.85] tracking-tight sm:text-7xl lg:text-8xl">
+            <h3 className="p2-name-heading font-sans bronze-gold-text -ml-[0.04em] mt-2 text-4xl font-light uppercase leading-[0.88] tracking-tight sm:text-6xl lg:text-7xl">
               Sakshi Gupta
             </h3>
           </div>

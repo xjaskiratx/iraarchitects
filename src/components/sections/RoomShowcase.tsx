@@ -363,7 +363,7 @@ export function RoomShowcase() {
 
           <div className="relative z-10 flex items-center justify-between px-6 py-6 md:px-12 md:py-8">
             <span className="text-xs uppercase tracking-[0.28em] text-[var(--arch-ivory)]/85">
-              Arch01 — Inside the Spaces
+              IRA Space Architects — Inside the Spaces
             </span>
             <span className="text-xs uppercase tracking-[0.24em] text-[var(--arch-ivory)]/75">
               {room.number} / 0{roomShowcaseItems.length}
@@ -405,7 +405,7 @@ export function RoomShowcase() {
 
           <div className="room-topbar relative z-10 flex items-center justify-between px-6 py-6 md:px-12 md:py-8">
             <span className="text-xs uppercase tracking-[0.28em] text-[var(--arch-ivory)]/85">
-              Arch01 — Inside the Spaces
+              IRA Space Architects — Inside the Spaces
             </span>
             <span className="text-xs uppercase tracking-[0.24em] text-[var(--arch-ivory)]/75">
               {lastRoom.number} / 0{roomShowcaseItems.length}

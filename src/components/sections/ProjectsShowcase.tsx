@@ -25,15 +25,52 @@ function ExpandedProjectModal({
   const { scrollYProgress } = useScroll({ container: scrollContainerRef })
   const textY = useTransform(scrollYProgress, [0, 1], [0, -28])
 
+  const isArrowScrollingRef = useRef(false)
+
+  const scrollToSlide = (index: number) => {
+    const el = carouselRef.current
+    if (!el) return
+    const clamped = Math.max(0, Math.min(slides.length - 1, index))
+    const targetLeft = clamped * el.clientWidth
+
+    gsap.killTweensOf(el)
+    isArrowScrollingRef.current = true
+    el.style.scrollSnapType = 'none'
+    setActiveSlide(clamped)
+
+    gsap.to(el, {
+      scrollLeft: targetLeft,
+      duration: 0.8,
+      ease: 'power2.inOut',
+      overwrite: true,
+      onComplete: () => {
+        el.style.scrollSnapType = ''
+        isArrowScrollingRef.current = false
+      },
+    })
+  }
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
+      if (e.key === 'ArrowRight') {
+        const el = carouselRef.current
+        if (!el || el.clientWidth === 0) return
+        const nextIdx = Math.min(slides.length - 1, Math.round(el.scrollLeft / el.clientWidth) + 1)
+        scrollToSlide(nextIdx)
+      }
+      if (e.key === 'ArrowLeft') {
+        const el = carouselRef.current
+        if (!el || el.clientWidth === 0) return
+        const prevIdx = Math.max(0, Math.round(el.scrollLeft / el.clientWidth) - 1)
+        scrollToSlide(prevIdx)
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [onClose])
+  }, [onClose, slides.length])
 
-  // Horizontal scroll scrub on incoming/outgoing carousel slides
+  // Gentle horizontal scrub on incoming/outgoing carousel slides (no aggressive zoom)
   useEffect(() => {
     const scroller = carouselRef.current
     if (!scroller) return
@@ -50,9 +87,10 @@ function ExpandedProjectModal({
         if (idx > 0) {
           gsap.fromTo(
             img,
-            { scale: 1.16 },
+            { scale: 1.03, opacity: 0.85 },
             {
               scale: 1,
+              opacity: 1,
               ease: 'none',
               scrollTrigger: {
                 trigger: frame,
@@ -68,10 +106,9 @@ function ExpandedProjectModal({
 
         gsap.fromTo(
           img,
-          { xPercent: 0, opacity: 1 },
+          { opacity: 1 },
           {
-            xPercent: 10,
-            opacity: 0.72,
+            opacity: 0.82,
             ease: 'none',
             immediateRender: false,
             scrollTrigger: {
@@ -87,17 +124,14 @@ function ExpandedProjectModal({
       })
     }, scroller)
 
-    return () => ctx.revert()
+    return () => {
+      gsap.killTweensOf(scroller)
+      ctx.revert()
+    }
   }, [project])
 
-  const scrollToSlide = (index: number) => {
-    const el = carouselRef.current
-    if (!el) return
-    const clamped = Math.max(0, Math.min(slides.length - 1, index))
-    el.scrollTo({ left: clamped * el.clientWidth, behavior: 'smooth' })
-  }
-
   const handleCarouselScroll = () => {
+    if (isArrowScrollingRef.current) return
     const el = carouselRef.current
     if (!el || el.clientWidth === 0) return
     const idx = Math.round(el.scrollLeft / el.clientWidth)
@@ -129,59 +163,57 @@ function ExpandedProjectModal({
         </button>
       </div>
 
-      {/* Horizontal photo carousel aligned with the close button above */}
-      <div className="relative px-6 md:px-12">
-        <div className="relative h-[72vh] w-full overflow-hidden">
-          <div
-            ref={carouselRef}
-            onScroll={handleCarouselScroll}
-            data-lenis-prevent
-            className="no-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
-          >
-            {slides.map((asset, idx) => (
-              <figure
-                key={asset.id}
-                className="modal-gallery-frame relative h-full w-full shrink-0 snap-start overflow-hidden bg-[#d8cebe]"
-              >
-                {idx === 0 ? (
-                  <motion.div
-                    layoutId={`project-media-${project.id}`}
-                    className="modal-gallery-img h-full w-full will-change-transform"
-                  >
+      {/* Horizontal photo carousel — narrower centered stage with full aspect ratio & arrows outside */}
+      <div className="relative px-6 md:px-24">
+        <div className="relative mx-auto w-full max-w-5xl">
+          <div className="relative h-[72vh] w-full overflow-hidden">
+            <div
+              ref={carouselRef}
+              onScroll={handleCarouselScroll}
+              data-lenis-prevent
+              className="no-scrollbar flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
+            >
+              {slides.map((asset, idx) => (
+                <figure
+                  key={asset.id}
+                  className="modal-gallery-frame relative flex h-full w-full shrink-0 snap-start items-center justify-center overflow-hidden bg-[#e8dfd1]"
+                >
+                  {idx === 0 ? (
+                    <motion.div
+                      layoutId={`project-media-${project.id}`}
+                      className="modal-gallery-img flex h-full w-full items-center justify-center will-change-transform"
+                    >
+                      <img
+                        src={asset.src}
+                        alt={asset.alt}
+                        width={asset.width}
+                        height={asset.height}
+                        className="max-h-full max-w-full object-contain"
+                      />
+                    </motion.div>
+                  ) : (
                     <img
                       src={asset.src}
                       alt={asset.alt}
                       width={asset.width}
                       height={asset.height}
-                      className="h-full w-full object-cover"
+                      loading="lazy"
+                      className="modal-gallery-img max-h-full max-w-full object-contain will-change-transform"
                     />
-                  </motion.div>
-                ) : (
-                  <img
-                    src={asset.src}
-                    alt={asset.alt}
-                    width={asset.width}
-                    height={asset.height}
-                    loading="lazy"
-                    className="modal-gallery-img h-full w-full object-cover will-change-transform"
-                  />
-                )}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/20"
-                />
-              </figure>
-            ))}
+                  )}
+                </figure>
+              ))}
+            </div>
+
+            {/* Big golden slide counter in bottom-left */}
+            {slides.length > 1 && (
+              <span className="bronze-gold-text pointer-events-none absolute bottom-3 left-3 z-20 text-3xl font-light tracking-tight lining-nums tabular-nums md:bottom-4 md:left-4 md:text-5xl">
+                {String(activeSlide + 1).padStart(2, '0')} / {String(slides.length).padStart(2, '0')}
+              </span>
+            )}
           </div>
 
-          {/* Big golden slide counter with no background */}
-          {slides.length > 1 && (
-            <span className="bronze-gold-text pointer-events-none absolute bottom-5 left-6 z-20 text-3xl font-light tracking-tight md:text-5xl">
-              0{activeSlide + 1} / 0{slides.length}
-            </span>
-          )}
-
-          {/* Side arrows centered vertically on left and right edges */}
+          {/* Side arrows positioned outside the photo frame on desktop */}
           {slides.length > 1 && (
             <>
               <button
@@ -189,7 +221,7 @@ function ExpandedProjectModal({
                 onClick={() => scrollToSlide(activeSlide - 1)}
                 disabled={activeSlide === 0}
                 aria-label="Previous project photo"
-                className="absolute left-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/60 text-[#f6f4ef] backdrop-blur-md transition-colors hover:bg-black/85 disabled:cursor-not-allowed disabled:opacity-35"
+                className="absolute left-3 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#181715]/25 bg-[#181715]/80 text-[#f6f4ef] backdrop-blur-md transition-colors hover:bg-[#181715] disabled:cursor-not-allowed disabled:opacity-30 md:-left-16"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>
@@ -198,7 +230,7 @@ function ExpandedProjectModal({
                 onClick={() => scrollToSlide(activeSlide + 1)}
                 disabled={activeSlide === slides.length - 1}
                 aria-label="Next project photo"
-                className="absolute right-4 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/60 text-[#f6f4ef] backdrop-blur-md transition-colors hover:bg-black/85 disabled:cursor-not-allowed disabled:opacity-35"
+                className="absolute right-3 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#181715]/25 bg-[#181715]/80 text-[#f6f4ef] backdrop-blur-md transition-colors hover:bg-[#181715] disabled:cursor-not-allowed disabled:opacity-30 md:-right-16"
               >
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -214,7 +246,7 @@ function ExpandedProjectModal({
       >
         <div className="flex flex-col items-start p-0 text-left md:pr-6">
           <p className="text-xs leading-none uppercase tracking-[0.24em] text-[#7a6b57]">
-            {project.location} — {project.year}
+            {project.category} — {slides.length} Photographs
           </p>
           <h3 className="mt-2 text-4xl font-light leading-[0.9] tracking-tight md:text-6xl">
             {project.title}
@@ -267,7 +299,7 @@ export function ProjectsShowcase() {
 
     const ctx = gsap.context(() => {
       const words = gsap.utils.toArray<HTMLElement>('.projects-heading-word', section)
-      const headerDesc = section.querySelector<HTMLElement>('.projects-header-desc')
+      const headerDescs = gsap.utils.toArray<HTMLElement>('.projects-header-desc', section)
       const headerRule = section.querySelector<HTMLElement>('.projects-header-rule')
       const cards = gsap.utils.toArray<HTMLElement>('.project-card', section)
       const dimLayer = document.querySelector<HTMLElement>('.room-dim-layer')
@@ -275,9 +307,9 @@ export function ProjectsShowcase() {
       const hideAllContent = () => {
         gsap.killTweensOf('.projects-heading-letter')
         gsap.set('.projects-heading-letter', { rotateY: 45, autoAlpha: 0 })
-        if (headerDesc) {
-          gsap.killTweensOf(headerDesc)
-          gsap.set(headerDesc, { autoAlpha: 0 })
+        if (headerDescs.length > 0) {
+          gsap.killTweensOf(headerDescs)
+          gsap.set(headerDescs, { autoAlpha: 0 })
         }
         if (headerRule) {
           gsap.killTweensOf(headerRule)
@@ -359,11 +391,12 @@ export function ProjectsShowcase() {
             ease: 'power2.out',
           })
         }
-        if (headerDesc) {
-          gsap.to(headerDesc, {
+        if (headerDescs.length > 0) {
+          gsap.to(headerDescs, {
             autoAlpha: 1,
             duration: 0.75,
             delay: 0.22,
+            stagger: 0.08,
             ease: 'power2.out',
           })
         }
@@ -469,6 +502,33 @@ export function ProjectsShowcase() {
       className="relative z-30 bg-[#050504] text-[#181715]"
     >
       <div className="mx-auto max-w-7xl px-6 pb-28 pt-24 md:px-12 md:pb-36 md:pt-28">
+        {/* Studio Practice Overview */}
+        <div className="projects-header-desc mb-20 grid grid-cols-1 gap-8 border-b border-[#181715]/15 pb-14 opacity-0 md:mb-28 md:grid-cols-12 md:gap-12 md:pb-16">
+          <div className="md:col-span-4">
+            <p className="text-xs uppercase tracking-[0.28em] text-[#7a6b57]">
+              The Practice
+            </p>
+            <h2 className="mt-3 text-3xl font-light tracking-tight md:text-5xl">
+              IRA Space Architects
+            </h2>
+          </div>
+          <div className="space-y-4 text-sm font-light leading-relaxed text-[#181715]/80 md:col-span-8 md:text-base">
+            <p>
+              IRA Space Architects is a multidisciplinary architecture and interior design studio
+              offering end-to-end design services in the realm of bespoke architecture, luxury
+              interiors, and spatial design.
+            </p>
+            <p>
+              With a distinctive design sensibility, the studio endeavours to create refined
+              residential and commercial spaces that embody individuality, functionality, and
+              timeless elegance. Our practice is defined by a meticulous approach to design, an
+              appreciation for materiality, and a commitment to architectural excellence. From
+              conceptualisation to execution, we curate cohesive spatial experiences that reflect
+              the aspirations and lifestyles of our clientele.
+            </p>
+          </div>
+        </div>
+
         <div
           className="projects-header-rule mb-16 flex flex-col justify-between gap-4 border-b border-transparent pb-8 md:mb-24 md:flex-row md:items-end"
           style={{ perspective: '900px' }}
@@ -544,7 +604,7 @@ export function ProjectsShowcase() {
                             {project.title}
                           </h3>
                           <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#7a6b57]">
-                            {project.location} · {project.year}
+                            {project.category} · {1 + project.gallery.length} Photos
                           </p>
                         </div>
                         <span className="inline-flex shrink-0 items-center gap-1.5 pt-1 text-xs font-semibold uppercase tracking-[0.18em] text-[#6b1d2f] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 md:text-sm">

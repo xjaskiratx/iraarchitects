@@ -32,18 +32,25 @@ interface StudioAwardInfo {
   title: string
 }
 
+const STUDIO_ABOUT =
+  'IRA Space Architects is a multidisciplinary architecture and interior design studio offering end-to-end design services in the realm of bespoke architecture, luxury interiors, and spatial design. From conceptualisation to execution, we curate cohesive spatial experiences that embody individuality, functionality, and timeless elegance.'
+
 const STUDIO_FOUNDERS = {
   keshav: {
-    name: 'Keshav Gupta',
-    role: 'Principal Architect & Co-Founder',
+    name: 'Ar. Keshav Gupta',
+    role: 'Founder & Principal Architect',
     summary:
-      'Leads architectural direction for 10+ years, shaping daylight, raw stone, and timber across residences and cultural spaces.',
+      'Spearheads the studio’s creative vision, architectural discourse, and design philosophy—synthesising conceptual rigour, tectonic sensitivity, and meticulous detailing.',
+    quote:
+      '“Architecture, to me, is not merely the articulation of built form, but the orchestration of space, light, materiality, and human emotion into an experience that transcends time.”',
   },
   sakshi: {
     name: 'Sakshi Gupta',
-    role: 'Design Director & Co-Founder',
+    role: 'Co-Founder, Director & Interior Designer',
     summary:
-      'Directs interior architecture and material curation—focusing on bespoke joinery, natural patinas, and calm spatial proportion.',
+      'Shapes the studio’s creative direction and interior design vocabulary—exploring scale, proportion, texture, and illumination to craft immersive, enduring spaces.',
+    quote:
+      '“To me, interior design is the art of orchestrating materiality, light, texture, and emotion into a harmonious spatial narrative — one that reflects individuality, evokes a sense of belonging, and embodies timeless sophistication.”',
   },
 }
 
@@ -62,28 +69,73 @@ const STUDIO_AWARDS: StudioAwardInfo[] = [
 
 const STUDIO_SERVICES: StudioServiceInfo[] = [
   {
-    key: 'interiors',
-    name: 'Interiors',
-    summary: 'Spatial planning, concealed storage, warm timber ceilings, and calm indoor-outdoor living.',
-    detail: 'From living pavilions and courtyards to serene private suites.',
+    key: 'architectural',
+    name: 'Architectural Design',
+    summary:
+      'Innovative architectural solutions for residential, commercial, and institutional spaces, balancing aesthetics, functionality, and context.',
+    detail: 'Tailored to site, climate, and architectural excellence.',
   },
   {
-    key: 'lighting',
-    name: 'Lighting',
-    summary: 'Architectural lighting with warm-dimming coves, concealed linear channels, and layered mood glow.',
-    detail: 'Designed to sculpt ceiling geometry without glare from dusk to night.',
+    key: 'interiors',
+    name: 'Interior Design',
+    summary:
+      'Bespoke interiors that reflect individuality through thoughtful spatial planning, material selection, textures, lighting, and detailing.',
+    detail: 'Crafted across residential and commercial environments.',
+  },
+  {
+    key: 'space planning',
+    name: 'Space Planning',
+    summary:
+      'Efficient and purposeful layouts that enhance functionality, circulation, comfort, and spatial experience.',
+    detail: 'Every zone optimized for flow and proportion.',
+  },
+  {
+    key: 'landscape',
+    name: 'Landscape Design',
+    summary:
+      'Designing harmonious outdoor environments that establish a meaningful connection between architecture and nature.',
+    detail: 'Courtyards, gardens, and seamless indoor-outdoor thresholds.',
+  },
+  {
+    key: 'visualization',
+    name: '3D Visualization',
+    summary:
+      'Realistic architectural renderings and conceptual visualizations that bring design ideas to life before execution.',
+    detail: 'Preview materiality, lighting, and spatial composition early.',
+  },
+  {
+    key: 'renovation',
+    name: 'Renovation & Remodeling',
+    summary:
+      'Reimagining existing spaces with contemporary design solutions while enhancing their functionality and character.',
+    detail: 'Respecting structure while elevating contemporary living.',
   },
   {
     key: 'furniture',
-    name: 'Furniture',
-    summary: 'Bespoke solid oak millwork, sculptural seating, and flush-integrated kitchen cabinetry.',
-    detail: 'Crafted specifically to match each room’s exact scale and material palette.',
+    name: 'Furniture & Lighting Design',
+    summary:
+      'Customized furniture, lighting concepts, and design details that complement the overall spatial identity.',
+    detail: 'Bespoke pieces and layered illumination tailored to each space.',
   },
   {
-    key: 'marble',
-    name: 'Marble',
-    summary: 'Book-matched travertine, quarry-sourced marble, and precision-mitered stone fabrication.',
-    detail: 'Finished with matte sealants that preserve natural veining and patina.',
+    key: 'project management',
+    name: 'Project Management & Site Supervision',
+    summary:
+      'Design coordination, technical guidance, and site supervision to maintain quality and design integrity throughout execution.',
+    detail: 'Hands-on oversight from drawings through construction.',
+  },
+  {
+    key: 'turnkey',
+    name: 'Turnkey Solutions',
+    summary:
+      'End-to-end design and execution services, from initial concept development to final project handover.',
+    detail: 'Single-point accountability for seamless delivery.',
+  },
+  {
+    key: 'urban',
+    name: 'Urban Planning',
+    summary: 'Urban planning services offered by IRA Space Architects.',
+    detail: 'Reach out via our inquiry form to discuss urban planning commissions.',
   },
 ]
 
@@ -144,19 +196,28 @@ function findRoom(q: string) {
 function findService(q: string) {
   return STUDIO_SERVICES.find((s) => {
     if (q.includes(s.key)) return true
-    if (s.key === 'furniture' && hasAny(q, ['joinery', 'millwork', 'cabinet', 'sofa', 'table', 'wood'])) {
+    if (s.key === 'architectural' && hasAny(q, ['architecture', 'building'])) return true
+    if (s.key === 'interiors' && hasAny(q, ['interior', 'room', 'decor'])) return true
+    if (s.key === 'space planning' && hasAny(q, ['layout', 'floor plan', 'circulation'])) return true
+    if (s.key === 'landscape' && hasAny(q, ['garden', 'outdoor', 'courtyard'])) return true
+    if (s.key === 'visualization' && hasAny(q, ['3d', 'render', 'rendering', 'visual'])) return true
+    if (s.key === 'renovation' && hasAny(q, ['remodel', 'refurbish', 'restore'])) return true
+    if (
+      s.key === 'furniture' &&
+      hasAny(q, ['light', 'lighting', 'lamp', 'cove', 'illumination', 'joinery', 'millwork', 'cabinet', 'sofa', 'table', 'wood'])
+    ) {
       return true
     }
-    if (s.key === 'marble' && hasAny(q, ['stone', 'travertine', 'granite', 'slab'])) return true
-    if (s.key === 'lighting' && hasAny(q, ['light', 'lamp', 'cove', 'illumination'])) return true
-    if (s.key === 'interiors' && hasAny(q, ['interior', 'room', 'decor'])) return true
+    if (s.key === 'project management' && hasAny(q, ['supervision', 'site', 'coordination', 'manage'])) return true
+    if (s.key === 'turnkey' && hasAny(q, ['end to end', 'handover', 'execution'])) return true
+    if (s.key === 'urban' && hasAny(q, ['masterplan', 'city', 'urban'])) return true
     return false
   })
 }
 
 function formatProjectReply(project: (typeof localProjects)[number]): ConciergeReply {
   return {
-    text: `${project.title} (${project.location}, ${project.year}) is a ${project.category.toLowerCase()} work. ${project.summary}`,
+    text: `${project.title} (${project.category}, ${1 + project.gallery.length} photos): ${project.summary}`,
     actions: [{ label: 'View Built Spaces', targetId: 'projects' }],
     followUps: ['Similar projects', 'Who leads design?', 'Start a project'],
     topic: 'project',
@@ -212,7 +273,7 @@ export function generateConciergeReply(
     nextState.lastTopic = 'person'
     return {
       reply: {
-        text: `${STUDIO_FOUNDERS.keshav.name} — ${STUDIO_FOUNDERS.keshav.role}. ${STUDIO_FOUNDERS.keshav.summary}`,
+        text: `${STUDIO_FOUNDERS.keshav.name} — ${STUDIO_FOUNDERS.keshav.role}. ${STUDIO_FOUNDERS.keshav.summary} ${STUDIO_FOUNDERS.keshav.quote}`,
         actions: [{ label: 'Meet the Founders', targetId: 'rooms' }],
         followUps: ['About Sakshi Gupta', 'Awards & press', 'Our projects'],
         topic: 'person',
@@ -221,12 +282,12 @@ export function generateConciergeReply(
     }
   }
 
-  if (hasAny(q, ['sakshi', 'design director']) && !q.includes('keshav')) {
+  if (hasAny(q, ['sakshi', 'design director', 'interior designer']) && !q.includes('keshav')) {
     nextState.lastPerson = 'sakshi'
     nextState.lastTopic = 'person'
     return {
       reply: {
-        text: `${STUDIO_FOUNDERS.sakshi.name} — ${STUDIO_FOUNDERS.sakshi.role}. ${STUDIO_FOUNDERS.sakshi.summary}`,
+        text: `${STUDIO_FOUNDERS.sakshi.name} — ${STUDIO_FOUNDERS.sakshi.role}. ${STUDIO_FOUNDERS.sakshi.summary} ${STUDIO_FOUNDERS.sakshi.quote}`,
         actions: [{ label: 'Meet the Founders', targetId: 'rooms' }],
         followUps: ['About Keshav Gupta', 'Services we offer', 'Our projects'],
         topic: 'person',
@@ -253,7 +314,7 @@ export function generateConciergeReply(
     nextState.lastTopic = 'team'
     return {
       reply: {
-        text: `Ira Space Architects is co-founded by ${STUDIO_FOUNDERS.keshav.name} (Principal Architect) and ${STUDIO_FOUNDERS.sakshi.name} (Design Director), uniting architecture, interiors, and craft.`,
+        text: `${STUDIO_ABOUT} The practice is led by ${STUDIO_FOUNDERS.keshav.name} (${STUDIO_FOUNDERS.keshav.role}) and ${STUDIO_FOUNDERS.sakshi.name} (${STUDIO_FOUNDERS.sakshi.role}).`,
         actions: [{ label: 'Meet the Founders', targetId: 'rooms' }],
         followUps: ['About Keshav Gupta', 'About Sakshi Gupta', 'Awards & press'],
         topic: 'team',
@@ -339,9 +400,9 @@ export function generateConciergeReply(
     nextState.lastTopic = 'services'
     return {
       reply: {
-        text: `Alongside full architectural design, we craft bespoke Interiors, Lighting, Furniture, and quarry-sourced Marble—handled end to end.`,
+        text: `We offer 10 comprehensive services: ${STUDIO_SERVICES.map((s) => s.name).join(', ')}. Ask about any one for details.`,
         actions: [{ label: 'Explore Services', targetId: 'services' }],
-        followUps: ['Lighting details', 'Marble & stone', 'Bespoke furniture'],
+        followUps: ['Architectural Design', 'Interior Design', 'Turnkey Solutions'],
         topic: 'services',
       },
       nextState,
@@ -366,32 +427,33 @@ export function generateConciergeReply(
   // Category-filtered projects
   if (hasAny(q, ['residential', 'home', 'house', 'villa', 'apartment'])) {
     nextState.lastTopic = 'projects'
-    const res = localProjects.filter((p) => p.category === 'Residential')
+    const res = localProjects.filter((p) => p.category === 'Residential' || p.category === 'Interior')
     return {
       reply: {
-        text: `Our residential portfolio includes ${res.map((p) => `${p.title} (${p.location.split(',')[0]})`).join(', ')}.`,
+        text: `Our residential and interior collections include ${res.map((p) => p.title).join(', ')}.`,
         actions: [{ label: 'View Built Spaces', targetId: 'projects' }],
-        followUps: ['Courtyard Pavilion', 'The Veranda House', 'Villa Horizon'],
+        followUps: ['Completed Residences', 'Skyline Apartment', 'Architectural Elevations'],
         topic: 'projects',
       },
       nextState,
     }
   }
 
-  if (hasAny(q, ['commercial', 'office', 'workspace', 'studio space'])) {
-    nextState.lastProjectSlug = 'monolith-atelier'
+  if (hasAny(q, ['commercial', 'office', 'workspace', 'cabin', 'studio space'])) {
+    nextState.lastProjectSlug = 'commercial-offices'
     nextState.lastTopic = 'project'
-    const proj = localProjects.find((p) => p.slug === 'monolith-atelier')!
+    const proj = localProjects.find((p) => p.slug === 'commercial-offices')!
     return {
       reply: formatProjectReply(proj),
       nextState,
     }
   }
 
-  if (hasAny(q, ['hospitality', 'hotel', 'retreat', 'resort'])) {
-    nextState.lastProjectSlug = 'casa-serena'
+  if (hasAny(q, ['render', 'elevation', 'facade', '3d'])) {
+    nextState.lastProjectSlug =
+      q.includes('elevation') || q.includes('facade') ? 'architectural-elevations' : 'signature-suite-baths'
     nextState.lastTopic = 'project'
-    const proj = localProjects.find((p) => p.slug === 'casa-serena')!
+    const proj = localProjects.find((p) => p.slug === nextState.lastProjectSlug)!
     return {
       reply: formatProjectReply(proj),
       nextState,
@@ -401,12 +463,13 @@ export function generateConciergeReply(
   // All projects overview / similar
   if (hasAny(q, ['project', 'portfolio', 'built', 'similar', 'showcase']) || hasWord(q, 'work') || hasWord(q, 'spaces')) {
     nextState.lastTopic = 'projects'
+    const totalPhotos = localProjects.reduce((sum, p) => sum + 1 + p.gallery.length, 0)
     const list = localProjects.map((p) => p.title).join(', ')
     return {
       reply: {
-        text: `Our featured works span six signature projects: ${list}. Ask about any one or filter by home, commercial, or hospitality.`,
+        text: `Our portfolio spans ${localProjects.length} curated collections (${totalPhotos} photographs): ${list}. Open Built Spaces to browse them all.`,
         actions: [{ label: 'View Built Spaces', targetId: 'projects' }],
-        followUps: ['Courtyard Pavilion', 'Stone Sanctuary', 'Casa Serena'],
+        followUps: ['Completed Residences', 'Skyline Apartment', 'Executive Offices & Cabins'],
         topic: 'projects',
       },
       nextState,
@@ -475,9 +538,9 @@ export function generateConciergeReply(
   if (hasAny(q, ['material', 'philosophy', 'style', 'aesthetic', 'design', 'timber', 'concrete', 'brass', 'lime'])) {
     return {
       reply: {
-        text: `We work with tactile honesty—travertine, basalt, lime plaster, warm teak, brushed brass, and diffused daylight shaped for quiet longevity.`,
+        text: `${STUDIO_ABOUT} ${STUDIO_FOUNDERS.keshav.quote} — ${STUDIO_FOUNDERS.keshav.name}`,
         actions: [{ label: 'Explore Services', targetId: 'services' }],
-        followUps: ['Marble & stone', 'Our projects', 'Meet the founders'],
+        followUps: ['About Sakshi Gupta', 'Marble & stone', 'Our projects'],
         topic: 'philosophy',
       },
       nextState,

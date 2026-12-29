@@ -21,46 +21,72 @@ interface ServiceTile {
 
 interface ServiceRow {
   id: string
+  number: string
   name: string
+  description?: string
   tiles: ServiceTile[]
 }
 
 const SERVICE_ROWS: ServiceRow[] = [
   {
-    id: 'srv-interiors',
-    name: 'Interiors',
+    id: 'srv-architectural-design',
+    number: '01',
+    name: 'Architectural Design',
+    description:
+      'Innovative architectural solutions for residential, commercial, and institutional spaces, balancing aesthetics, functionality, and context.',
+    tiles: [
+      {
+        id: 'tile-arch-1',
+        serviceName: 'Architectural Design',
+        title: 'Architectural Design',
+        subtitle: '01 — Residential, Commercial & Institutional',
+        description:
+          'Innovative architectural solutions for residential, commercial, and institutional spaces, balancing aesthetics, functionality, and context.',
+        src: '/media/images/landscape6.jpeg',
+        alt: 'Architectural exterior pavilion design',
+        width: 1280,
+        height: 984,
+      },
+      {
+        id: 'tile-arch-2',
+        serviceName: 'Architectural Design',
+        title: 'Contextual Built Form',
+        subtitle: '01 — Architectural Design',
+        description:
+          'Innovative architectural solutions for residential, commercial, and institutional spaces, balancing aesthetics, functionality, and context.',
+        src: '/media/images/landscape8.jpeg',
+        alt: 'Contemporary architectural living volume',
+        width: 1280,
+        height: 800,
+      },
+    ],
+  },
+  {
+    id: 'srv-interior-design',
+    number: '02',
+    name: 'Interior Design',
+    description:
+      'Bespoke interiors that reflect individuality through thoughtful spatial planning, material selection, textures, lighting, and detailing.',
     tiles: [
       {
         id: 'tile-int-1',
-        serviceName: 'Interiors',
+        serviceName: 'Interior Design',
         title: 'Living Pavilion Composition',
-        subtitle: 'Spatial Planning & Interior Architecture',
+        subtitle: '02 — Interior Design',
         description:
-          'Balanced proportions, concealed storage, and warm timber ceilings engineered for calm daily living.',
+          'Bespoke interiors that reflect individuality through thoughtful spatial planning, material selection, textures, lighting, and detailing.',
         src: '/media/images/landscape1.jpeg',
-        alt: 'Minimalist interior living pavilion',
+        alt: 'Bespoke minimalist living pavilion interior',
         width: 1280,
         height: 913,
       },
       {
         id: 'tile-int-2',
-        serviceName: 'Interiors',
-        title: 'Courtyard Threshold',
-        subtitle: 'Indoor-Outdoor Continuity',
-        description:
-          'Seamless lime-plastered walls opening directly onto shaded landscape courts.',
-        src: '/media/images/landscape2.jpeg',
-        alt: 'Courtyard dining interior',
-        width: 1280,
-        height: 913,
-      },
-      {
-        id: 'tile-int-3',
-        serviceName: 'Interiors',
+        serviceName: 'Interior Design',
         title: 'Private Suite Sanctuary',
-        subtitle: 'Residential Interiors',
+        subtitle: '02 — Interior Design',
         description:
-          'Low-slung teak joinery and soft acoustic drapery tailored for restful quietude.',
+          'Bespoke interiors that reflect individuality through thoughtful spatial planning, material selection, textures, lighting, and detailing.',
         src: '/media/images/landscape4.jpeg',
         alt: 'Calm residential bedroom interior',
         width: 1280,
@@ -69,104 +95,262 @@ const SERVICE_ROWS: ServiceRow[] = [
     ],
   },
   {
-    id: 'srv-lighting',
-    name: 'Lighting',
+    id: 'srv-space-planning',
+    number: '03',
+    name: 'Space Planning',
+    description:
+      'Efficient and purposeful layouts that enhance functionality, circulation, comfort, and spatial experience.',
     tiles: [
       {
-        id: 'tile-lgt-1',
-        serviceName: 'Lighting',
-        title: 'Cove & Ambient Wash',
-        subtitle: 'Architectural Lighting Design',
+        id: 'tile-sp-1',
+        serviceName: 'Space Planning',
+        title: 'Spatial Flow & Zoning',
+        subtitle: '03 — Space Planning',
         description:
-          'Indirect warm-dimming coves and concealed linear channels that sculpt ceiling geometry without glare.',
-        src: '/media/images/landscape7.jpeg',
-        alt: 'Architectural ambient ceiling lighting',
+          'Efficient and purposeful layouts that enhance functionality, circulation, comfort, and spatial experience.',
+        src: '/media/images/landscape2.jpeg',
+        alt: 'Open-plan courtyard dining layout',
         width: 1280,
         height: 913,
       },
       {
-        id: 'tile-lgt-2',
-        serviceName: 'Lighting',
-        title: 'Evening Lounge Glow',
-        subtitle: 'Mood & Layered Illumination',
+        id: 'tile-sp-2',
+        serviceName: 'Space Planning',
+        title: 'Functional Circulation',
+        subtitle: '03 — Space Planning',
         description:
-          'Layered task and accent luminaires calibrated to transition spaces effortlessly from dusk to night.',
-        src: '/media/images/landscape5.jpeg',
-        alt: 'Warm evening architectural lounge lighting',
+          'Efficient and purposeful layouts that enhance functionality, circulation, comfort, and spatial experience.',
+        src: '/media/images/landscape9.jpeg',
+        alt: 'Balanced interior circulation gallery',
+        width: 1280,
+        height: 853,
+      },
+    ],
+  },
+  {
+    id: 'srv-landscape-design',
+    number: '04',
+    name: 'Landscape Design',
+    description:
+      'Designing harmonious outdoor environments that establish a meaningful connection between architecture and nature.',
+    tiles: [
+      {
+        id: 'tile-land-1',
+        serviceName: 'Landscape Design',
+        title: 'Courtyard Threshold',
+        subtitle: '04 — Landscape Design',
+        description:
+          'Designing harmonious outdoor environments that establish a meaningful connection between architecture and nature.',
+        src: '/media/images/landscape2.jpeg',
+        alt: 'Outdoor courtyard greenery connecting to interior',
+        width: 1280,
+        height: 913,
+      },
+      {
+        id: 'tile-land-2',
+        serviceName: 'Landscape Design',
+        title: 'Architecture & Nature',
+        subtitle: '04 — Landscape Design',
+        description:
+          'Designing harmonious outdoor environments that establish a meaningful connection between architecture and nature.',
+        src: '/media/images/landscape6.jpeg',
+        alt: 'Landscaped exterior pavilion view',
         width: 1280,
         height: 984,
       },
     ],
   },
   {
-    id: 'srv-furniture',
-    name: 'Furniture',
+    id: 'srv-3d-visualization',
+    number: '05',
+    name: '3D Visualization',
+    description:
+      'Realistic architectural renderings and conceptual visualizations that bring design ideas to life before execution.',
     tiles: [
       {
-        id: 'tile-fur-1',
-        serviceName: 'Furniture',
-        title: 'Bespoke Dining Millwork',
-        subtitle: 'Custom Furniture & Joinery',
+        id: 'tile-3d-1',
+        serviceName: '3D Visualization',
+        title: 'Concept Rendering',
+        subtitle: '05 — 3D Visualization',
         description:
-          'Hand-finished solid oak and brushed metal pieces designed specifically for each room’s scale.',
+          'Realistic architectural renderings and conceptual visualizations that bring design ideas to life before execution.',
+        src: '/media/images/hero-intro-poster.jpg',
+        alt: 'Photorealistic architectural 3D render',
+        width: 1280,
+        height: 720,
+      },
+      {
+        id: 'tile-3d-2',
+        serviceName: '3D Visualization',
+        title: 'Material & Light Study',
+        subtitle: '05 — 3D Visualization',
+        description:
+          'Realistic architectural renderings and conceptual visualizations that bring design ideas to life before execution.',
+        src: '/media/images/landscape7.jpeg',
+        alt: 'Architectural interior light visualization',
+        width: 1280,
+        height: 913,
+      },
+    ],
+  },
+  {
+    id: 'srv-renovation-remodeling',
+    number: '06',
+    name: 'Renovation & Remodeling',
+    description:
+      'Reimagining existing spaces with contemporary design solutions while enhancing their functionality and character.',
+    tiles: [
+      {
+        id: 'tile-ren-1',
+        serviceName: 'Renovation & Remodeling',
+        title: 'Contemporary Reimagination',
+        subtitle: '06 — Renovation & Remodeling',
+        description:
+          'Reimagining existing spaces with contemporary design solutions while enhancing their functionality and character.',
+        src: '/media/images/landscape3.jpeg',
+        alt: 'Remodeled minimalist kitchen space',
+        width: 1280,
+        height: 852,
+      },
+      {
+        id: 'tile-ren-2',
+        serviceName: 'Renovation & Remodeling',
+        title: 'Character & Function',
+        subtitle: '06 — Renovation & Remodeling',
+        description:
+          'Reimagining existing spaces with contemporary design solutions while enhancing their functionality and character.',
+        src: '/media/images/landscape5.jpeg',
+        alt: 'Refined remodeled lounge interior',
+        width: 1280,
+        height: 984,
+      },
+    ],
+  },
+  {
+    id: 'srv-furniture-lighting',
+    number: '07',
+    name: 'Furniture & Lighting Design',
+    description:
+      'Customized furniture, lighting concepts, and design details that complement the overall spatial identity.',
+    tiles: [
+      {
+        id: 'tile-fl-1',
+        serviceName: 'Furniture & Lighting Design',
+        title: 'Bespoke Furniture & Millwork',
+        subtitle: '07 — Furniture & Lighting Design',
+        description:
+          'Customized furniture, lighting concepts, and design details that complement the overall spatial identity.',
         src: '/media/images/landscape8.jpeg',
         alt: 'Custom architectural dining furniture',
         width: 1280,
         height: 800,
       },
       {
-        id: 'tile-fur-2',
-        serviceName: 'Furniture',
-        title: 'Sculptural Lounge Seating',
-        subtitle: 'Upholstery & Timber Craft',
+        id: 'tile-fl-2',
+        serviceName: 'Furniture & Lighting Design',
+        title: 'Layered Lighting Concepts',
+        subtitle: '07 — Furniture & Lighting Design',
         description:
-          'Tactile bouclé and linen upholstery paired with mortise-and-tenon hardwood frames.',
-        src: '/media/images/landscape6.jpeg',
-        alt: 'Bespoke lounge seating arrangement',
+          'Customized furniture, lighting concepts, and design details that complement the overall spatial identity.',
+        src: '/media/images/landscape5.jpeg',
+        alt: 'Warm evening architectural lighting',
         width: 1280,
         height: 984,
-      },
-      {
-        id: 'tile-fur-3',
-        serviceName: 'Furniture',
-        title: 'Monolithic Kitchen Island',
-        subtitle: 'Architectural Cabinetry',
-        description:
-          'Flush-integrated cabinetry and mitered stone islands crafted for visual stillness.',
-        src: '/media/images/landscape3.jpeg',
-        alt: 'Custom minimalist kitchen cabinetry',
-        width: 1280,
-        height: 852,
       },
     ],
   },
   {
-    id: 'srv-marble',
-    name: 'Marble',
+    id: 'srv-project-management',
+    number: '08',
+    name: 'Project Management & Site Supervision',
+    description:
+      'Design coordination, technical guidance, and site supervision to maintain quality and design integrity throughout execution.',
     tiles: [
       {
-        id: 'tile-mar-1',
-        serviceName: 'Marble',
-        title: 'Honed Travertine & Brass',
-        subtitle: 'Natural Stone Selection',
+        id: 'tile-pm-1',
+        serviceName: 'Project Management & Site Supervision',
+        title: 'Technical Coordination',
+        subtitle: '08 — Project Management & Site Supervision',
         description:
-          'Book-matched slabs and hand-honed stone surfaces sourced directly from quarries for natural patina.',
+          'Design coordination, technical guidance, and site supervision to maintain quality and design integrity throughout execution.',
+        src: '/media/images/new-room-poster.jpg',
+        alt: 'Architectural construction and detailing coordination',
+        width: 1280,
+        height: 720,
+      },
+      {
+        id: 'tile-pm-2',
+        serviceName: 'Project Management & Site Supervision',
+        title: 'Execution Quality Control',
+        subtitle: '08 — Project Management & Site Supervision',
+        description:
+          'Design coordination, technical guidance, and site supervision to maintain quality and design integrity throughout execution.',
         src: '/media/images/landscape9.jpeg',
-        alt: 'Honed stone and marble architectural detailing',
+        alt: 'Precision stone and interior finish execution',
         width: 1280,
         height: 853,
       },
+    ],
+  },
+  {
+    id: 'srv-turnkey-solutions',
+    number: '09',
+    name: 'Turnkey Solutions',
+    description:
+      'End-to-end design and execution services, from initial concept development to final project handover.',
+    tiles: [
       {
-        id: 'tile-mar-2',
-        serviceName: 'Marble',
-        title: 'Monolithic Stone Counter',
-        subtitle: 'Stone Fabrication & Detailing',
+        id: 'tile-tk-1',
+        serviceName: 'Turnkey Solutions',
+        title: 'Concept to Handover',
+        subtitle: '09 — Turnkey Solutions',
         description:
-          'Precision-mitered marble slabs with matte sealants that celebrate natural veining.',
-        src: '/media/images/landscape3.jpeg',
-        alt: 'Marble kitchen island detailing',
+          'End-to-end design and execution services, from initial concept development to final project handover.',
+        src: '/media/images/second-room-poster.jpg',
+        alt: 'Completed turnkey interior suite',
         width: 1280,
-        height: 852,
+        height: 720,
+      },
+      {
+        id: 'tile-tk-2',
+        serviceName: 'Turnkey Solutions',
+        title: 'End-to-End Delivery',
+        subtitle: '09 — Turnkey Solutions',
+        description:
+          'End-to-end design and execution services, from initial concept development to final project handover.',
+        src: '/media/images/landscape1.jpeg',
+        alt: 'Fully finished residence delivered turnkey',
+        width: 1280,
+        height: 913,
+      },
+    ],
+  },
+  {
+    id: 'srv-urban-planning',
+    number: '10',
+    name: 'Urban Planning',
+    tiles: [
+      {
+        id: 'tile-up-1',
+        serviceName: 'Urban Planning',
+        title: 'Urban Planning',
+        subtitle: '10 — Urban Planning',
+        description: 'Urban planning services by IRA Space Architects.',
+        src: '/media/images/landscape7.jpeg',
+        alt: 'Urban planning and spatial framework study',
+        width: 1280,
+        height: 913,
+      },
+      {
+        id: 'tile-up-2',
+        serviceName: 'Urban Planning',
+        title: 'Spatial Context & Scale',
+        subtitle: '10 — Urban Planning',
+        description: 'Urban planning services by IRA Space Architects.',
+        src: '/media/images/landscape6.jpeg',
+        alt: 'Architectural context and site integration',
+        width: 1280,
+        height: 984,
       },
     ],
   },
@@ -341,31 +525,44 @@ export function MoreServicesSection() {
     <section
       id="services"
       ref={sectionRef}
-      aria-label="More services"
+      aria-label="Our services"
       className="relative z-30 overflow-x-clip bg-[#050504] px-6 py-16 text-[var(--arch-ivory)] md:px-12 md:py-20"
     >
       <div className="mx-auto max-w-7xl">
-        <div className="mb-8 border-b border-white/15 pb-5 md:mb-10">
+        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/15 pb-6 md:mb-12 md:flex-row md:items-end">
           <h2 className="text-3xl font-light tracking-tight md:text-5xl">
-            More Services
+            Our Services
           </h2>
+          <p className="max-w-xl text-sm font-light leading-relaxed text-[var(--arch-ivory)]/75 md:text-right">
+            At IRA Space Architects, we offer comprehensive architectural and interior design
+            solutions, transforming our clients’ visions into functional, aesthetically refined,
+            and thoughtfully designed spaces.
+          </p>
         </div>
 
         <div className="divide-y divide-white/10">
           {SERVICE_ROWS.map((row) => (
             <div
               key={row.id}
-              className="service-row grid grid-cols-1 items-center gap-5 py-4 md:grid-cols-12 md:gap-8 md:py-5"
+              className="service-row grid grid-cols-1 items-center gap-5 py-6 md:grid-cols-12 md:gap-8 md:py-7"
             >
-              {/* Flush-left service name */}
-              <div className="md:col-span-3">
-                <h3 className="service-row-name text-2xl font-light tracking-tight text-[var(--arch-ivory)] will-change-transform md:text-4xl">
+              {/* Flush-left service number, name, and description */}
+              <div className="service-row-name will-change-transform md:col-span-6">
+                <p className="text-[11px] uppercase tracking-[0.26em] text-[#b8793b]">
+                  {row.number}
+                </p>
+                <h3 className="mt-1.5 text-2xl font-light tracking-tight text-[var(--arch-ivory)] md:text-3xl">
                   {row.name}
                 </h3>
+                {row.description && (
+                  <p className="mt-2 max-w-lg text-xs font-light leading-relaxed text-[var(--arch-ivory)]/70 md:text-sm">
+                    {row.description}
+                  </p>
+                )}
               </div>
 
-              {/* Row of 2-4 clickable image tiles */}
-              <div className="service-row-tiles grid grid-cols-2 gap-3 sm:grid-cols-4 md:col-span-9 md:gap-4">
+              {/* Row of clickable image tiles */}
+              <div className="service-row-tiles grid grid-cols-2 gap-3 md:col-span-6 md:gap-4">
                 {row.tiles.map((tile) => (
                   <button
                     key={tile.id}
