@@ -1,28 +1,56 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AmbientAudioEngine } from '@/components/audio/AmbientAudioEngine'
 import { StudioConcierge } from '@/components/chat/StudioConcierge'
 import { WaterRippleCanvas } from '@/components/effects/WaterRippleCanvas'
+import { Footer } from '@/components/layout/Footer'
 import { Navbar } from '@/components/layout/Navbar'
 import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider'
 import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
+import { AboutSection } from '@/components/sections/AboutSection'
 import { BlueprintRoomVideo } from '@/components/sections/BlueprintRoomVideo'
+import { CareersPortal } from '@/components/sections/CareersPortal'
 import { ContactSection } from '@/components/sections/ContactSection'
+import { FaqSection } from '@/components/sections/FaqSection'
 import { HeroIntro, type RippleOrigin } from '@/components/sections/HeroIntro'
+import { HomeStaticHero } from '@/components/sections/HomeStaticHero'
 import { MoreServicesSection } from '@/components/sections/MoreServicesSection'
 import { ProjectsShowcase } from '@/components/sections/ProjectsShowcase'
 import { RoomShowcase } from '@/components/sections/RoomShowcase'
 import { SecondRoomVideo } from '@/components/sections/SecondRoomVideo'
+import { ServiceEnquirySection } from '@/components/sections/ServiceEnquirySection'
 import { StatsSection } from '@/components/sections/StatsSection'
 
 type TransitionPhase = 'idle' | 'rippling' | 'revealing' | 'entered'
 
+const INTRO_SEEN_KEY = 'ira_intro_seen_v1'
+
+function hasSeenIntro(): boolean {
+  try {
+    return window.localStorage.getItem(INTRO_SEEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function markIntroSeen() {
+  try {
+    window.localStorage.setItem(INTRO_SEEN_KEY, '1')
+  } catch {
+    // Ignore storage quota or privacy-mode failures
+  }
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation()
   const { scrollTo } = useSmoothScroll()
+  const prevPathnameRef = useRef(pathname)
 
   useEffect(() => {
+    // Preserve scroll position on browser reload; only reset on actual route changes
+    if (prevPathnameRef.current === pathname) return
+    prevPathnameRef.current = pathname
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
     scrollTo(document.documentElement, { duration: 0 })
   }, [pathname, scrollTo])
@@ -34,12 +62,13 @@ function HomePage() {
   const prefersReducedMotion = useReducedMotion()
   const [rippleOrigin, setRippleOrigin] = useState<RippleOrigin | null>(null)
   const [videoEl, setVideoEl] = useState<HTMLVideoElement | null>(null)
-  const [phase, setPhase] = useState<TransitionPhase>('idle')
-  const [showHeroChrome, setShowHeroChrome] = useState(false)
+  const [phase, setPhase] = useState<TransitionPhase>(() => (hasSeenIntro() ? 'entered' : 'idle'))
+  const [showHeroChrome, setShowHeroChrome] = useState(() => hasSeenIntro())
 
   useEffect(() => {
     if (phase !== 'revealing') return
 
+    markIntroSeen()
     const fadeOutWhiteMs = prefersReducedMotion ? 320 : 950
     const doneTimer = window.setTimeout(() => {
       setPhase('entered')
@@ -50,6 +79,7 @@ function HomePage() {
 
   const handleEnter = (origin: RippleOrigin, video: HTMLVideoElement | null) => {
     if (phase !== 'idle') return
+    markIntroSeen()
     setRippleOrigin(origin)
     setVideoEl(video)
     setPhase('rippling')
@@ -57,7 +87,7 @@ function HomePage() {
 
   return (
     <main id="top" className="relative">
-      {/* Opening video (keeps playing during ripple, never replayed once entered) */}
+      {/* First-time visit opening video (never replayed on reloads or return visits) */}
       {(phase === 'idle' || phase === 'rippling') && (
         <HeroIntro
           onEnter={handleEnter}
@@ -66,17 +96,22 @@ function HomePage() {
         />
       )}
 
-      {/* Blueprint video -> Room showcase -> dimming finale -> projects -> stats -> services -> contact */}
+      {/* Static hero -> About -> Rooms -> Projects -> Stats -> Light Services -> FAQ -> Footer */}
       {(phase === 'revealing' || phase === 'entered') && (
         <>
           <Navbar />
-          <BlueprintRoomVideo />
-          <SecondRoomVideo />
-          <RoomShowcase />
+          <HomeStaticHero />
+          <AboutSection />
+          <div data-rooms-start className="relative z-30">
+            <BlueprintRoomVideo />
+            <SecondRoomVideo />
+            <RoomShowcase />
+          </div>
           <ProjectsShowcase />
           <StatsSection />
           <MoreServicesSection />
-          <ContactSection />
+          <FaqSection />
+          <Footer />
         </>
       )}
 
@@ -137,6 +172,7 @@ function RoomsPage() {
       <BlueprintRoomVideo />
       <SecondRoomVideo />
       <RoomShowcase showTeamSpotlight={false} />
+      <Footer />
       <StudioConcierge />
       <AmbientAudioEngine isHero={false} />
     </main>
@@ -148,6 +184,7 @@ function ProjectsPage() {
     <main className="relative min-h-screen bg-[#e8dfd1] pt-16">
       <Navbar />
       <ProjectsShowcase standalone />
+      <Footer />
       <StudioConcierge />
       <AmbientAudioEngine isHero={false} />
     </main>
@@ -156,9 +193,23 @@ function ProjectsPage() {
 
 function ServicesPage() {
   return (
-    <main className="relative min-h-screen bg-[#050504] pt-16">
+    <main className="relative min-h-screen bg-[#f4efe6] pt-16">
       <Navbar />
       <MoreServicesSection />
+      <ServiceEnquirySection />
+      <Footer />
+      <StudioConcierge />
+      <AmbientAudioEngine isHero={false} />
+    </main>
+  )
+}
+
+function CareersPage() {
+  return (
+    <main className="relative min-h-screen bg-[#f4efe6]">
+      <Navbar />
+      <CareersPortal />
+      <Footer />
       <StudioConcierge />
       <AmbientAudioEngine isHero={false} />
     </main>
@@ -170,6 +221,7 @@ function ContactPage() {
     <main className="relative min-h-screen bg-[#0b0a09]">
       <Navbar />
       <ContactSection />
+      <Footer />
       <StudioConcierge />
       <AmbientAudioEngine isHero={false} />
     </main>
@@ -186,6 +238,7 @@ export function App() {
           <Route path="/rooms" element={<RoomsPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/services" element={<ServicesPage />} />
+          <Route path="/careers" element={<CareersPage />} />
           <Route path="/contact" element={<ContactPage />} />
         </Routes>
       </SmoothScrollProvider>
