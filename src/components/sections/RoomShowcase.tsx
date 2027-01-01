@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 import { roomShowcaseItems } from '@/data/studioData'
 import { MediaFrame } from '@/components/media/MediaFrame'
 import { TeamSpotlightStage } from '@/components/sections/TeamSpotlightStage'
@@ -10,7 +9,6 @@ gsap.registerPlugin(ScrollTrigger)
 
 export function RoomShowcase({ showTeamSpotlight = true }: { showTeamSpotlight?: boolean }) {
   const containerRef = useRef<HTMLElement | null>(null)
-  const { scrollTo } = useSmoothScroll()
   // First two rooms are replaced by BlueprintRoomVideo and SecondRoomVideo
   const remainingRooms = roomShowcaseItems.slice(2)
   const leadingRooms = showTeamSpotlight ? remainingRooms.slice(0, -1) : remainingRooms
@@ -23,78 +21,100 @@ export function RoomShowcase({ showTeamSpotlight = true }: { showTeamSpotlight?:
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (prefersReducedMotion) return
 
-    const glideTimers: number[] = []
-    let isGliding = false
-
     const ctx = gsap.context(() => {
-      const panels = gsap.utils.toArray<HTMLElement>('.room-panel')
+      const panels = gsap.utils.toArray<HTMLElement>('.room-panel', container)
 
       panels.forEach((panel, index) => {
         const mediaWrap = panel.querySelector<HTMLElement>('.room-media-zoom')
         const caption = panel.querySelector<HTMLElement>('.room-caption')
+        const underDim = panel.querySelector<HTMLElement>('.room-under-dim')
         const isLastRoom = index === panels.length - 1
-        const snapTarget = isLastRoom && panel.parentElement ? panel.parentElement : panel
-        let lastGlideTime = 0
+        const slotIndex = index
 
-        // Incoming zoom-out (1.24 -> 1.0) + Lenis smooth glide to top when 80% scrolled in
+        // Use container-based scroll offsets so CSS sticky stacking never breaks ScrollTrigger math
         if (mediaWrap) {
           gsap.fromTo(
             mediaWrap,
-            { scale: 1.24 },
+            { scale: 1.18 },
             {
               scale: 1,
               ease: 'none',
               scrollTrigger: {
-                trigger: snapTarget,
-                start: 'top bottom',
-                end: 'top top',
+                trigger: container,
+                start: () => `top+=${(slotIndex - 1) * window.innerHeight} top`,
+                end: () => `top+=${slotIndex * window.innerHeight} top`,
                 scrub: true,
+                invalidateOnRefresh: true,
               },
             }
           )
-
-          ScrollTrigger.create({
-            trigger: snapTarget,
-            start: 'top 20%',
-            end: 'top 2%',
-            onEnter: () => {
-              const now = Date.now()
-              if (isGliding || now - lastGlideTime < 1400) return
-              isGliding = true
-              lastGlideTime = now
-              scrollTo(snapTarget, { duration: 0.55 })
-              const timer = window.setTimeout(() => {
-                isGliding = false
-              }, 600)
-              glideTimers.push(timer)
-            },
-          })
         }
 
-        // Option 2: Weighted parallax lag on outgoing rooms while the next room enters
-        if (index < panels.length - 1) {
-          if (mediaWrap) {
-            gsap.to(mediaWrap, {
-              yPercent: 14,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: panel,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: true,
-              },
-            })
+        // Increasing edge vignette + smooth zoom-out (never below 1.0 so edges stay full-bleed) on the room underneath
+        if (!isLastRoom) {
+          const underZoom = panel.querySelector<HTMLElement>('.room-under-zoom')
+          if (underZoom) {
+            gsap.fromTo(
+              underZoom,
+              { scale: 1.12 },
+              {
+                scale: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: container,
+                  start: () => `top+=${slotIndex * window.innerHeight} top`,
+                  end: () => `top+=${(slotIndex + 1) * window.innerHeight} top`,
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              }
+            )
+          }
+          const underVignette = panel.querySelector<HTMLElement>('.room-under-vignette')
+          if (underVignette) {
+            gsap.fromTo(
+              underVignette,
+              { opacity: 0 },
+              {
+                opacity: 1,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: container,
+                  start: () => `top+=${slotIndex * window.innerHeight} top`,
+                  end: () => `top+=${(slotIndex + 1) * window.innerHeight} top`,
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              }
+            )
+          }
+          if (underDim) {
+            gsap.fromTo(
+              underDim,
+              { opacity: 0 },
+              {
+                opacity: 0.45,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: container,
+                  start: () => `top+=${slotIndex * window.innerHeight} top`,
+                  end: () => `top+=${(slotIndex + 1) * window.innerHeight} top`,
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              }
+            )
           }
           if (caption) {
             gsap.to(caption, {
-              y: -44,
-              opacity: 0.35,
+              opacity: 0.25,
               ease: 'none',
               scrollTrigger: {
-                trigger: panel,
-                start: 'top top',
-                end: 'bottom top',
+                trigger: container,
+                start: () => `top+=${slotIndex * window.innerHeight} top`,
+                end: () => `top+=${(slotIndex + 0.7) * window.innerHeight} top`,
                 scrub: true,
+                invalidateOnRefresh: true,
               },
             })
           }
@@ -332,10 +352,9 @@ export function RoomShowcase({ showTeamSpotlight = true }: { showTeamSpotlight?:
     }, container)
 
     return () => {
-      glideTimers.forEach((timer) => window.clearTimeout(timer))
       ctx.revert()
     }
-  }, [scrollTo, showTeamSpotlight])
+  }, [showTeamSpotlight])
 
   return (
     <section
@@ -344,23 +363,38 @@ export function RoomShowcase({ showTeamSpotlight = true }: { showTeamSpotlight?:
       aria-label="Interior rooms and studio architect showcase"
       className="relative bg-[var(--arch-charcoal)] text-[var(--arch-ivory)]"
     >
-      {/* Rooms 1 to 4 */}
+      {/* Rooms — each incoming room stacks smoothly over the previous one */}
       {leadingRooms.map((room, index) => (
         <article
           key={room.id}
-          className="room-panel relative flex h-screen w-full flex-col justify-between overflow-hidden bg-[var(--arch-charcoal)]"
+          style={{ zIndex: index + 1 }}
+          className="room-panel sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[var(--arch-charcoal)] shadow-[0_-24px_60px_rgba(0,0,0,0.55)]"
         >
-          <div className="room-media-zoom absolute inset-0 will-change-transform">
-            <MediaFrame
-              asset={room.media}
-              priority={index <= 1}
-              className="h-full w-full object-cover"
-            />
+          <div className="room-under-zoom absolute inset-0 will-change-transform">
+            <div className="room-media-zoom absolute inset-0 will-change-transform">
+              <MediaFrame
+                asset={room.media}
+                priority={index <= 1}
+                className="h-full w-full object-cover"
+              />
+            </div>
           </div>
 
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/40"
+          />
+          <div
+            aria-hidden="true"
+            className="room-under-vignette pointer-events-none absolute inset-0 opacity-0 will-change-[opacity]"
+            style={{
+              background:
+                'radial-gradient(ellipse 72% 72% at 50% 50%, rgba(0,0,0,0.08) 28%, rgba(0,0,0,0.68) 72%, rgba(0,0,0,0.96) 100%)',
+            }}
+          />
+          <div
+            aria-hidden="true"
+            className="room-under-dim pointer-events-none absolute inset-0 bg-black opacity-0"
           />
 
           <div className="relative z-10 flex items-center justify-between px-6 py-6 md:px-12 md:py-8">
@@ -393,9 +427,12 @@ export function RoomShowcase({ showTeamSpotlight = true }: { showTeamSpotlight?:
         </article>
       ))}
 
-      {/* Room 5 + Sticky Finale Track: dims itself into bronze text and architect spotlight */}
+      {/* Room 5 + Sticky Finale Track: stacks over the previous room and dims into bronze text and architect spotlight */}
       {showTeamSpotlight && lastRoom && (
-        <div className="finale-scroll-track relative h-[620vh] w-full">
+        <div
+          style={{ zIndex: leadingRooms.length + 1 }}
+          className="finale-scroll-track relative h-[620vh] w-full shadow-[0_-24px_60px_rgba(0,0,0,0.55)]"
+        >
           <article className="room-panel sticky top-0 flex h-screen w-full flex-col justify-between overflow-hidden bg-[var(--arch-charcoal)]">
             <div className="room-media-zoom absolute inset-0 will-change-transform">
               <MediaFrame asset={lastRoom.media} className="h-full w-full object-cover" />

@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 import { localProjects } from '@/data/studioData'
 import type { Project } from '@/types/architecture'
@@ -262,13 +263,26 @@ function ExpandedProjectModal({
             Every material junction was detailed to age gracefully—balancing natural daylight,
             cross-ventilation, and quiet spatial proportions tailored to its site.
           </p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="inline-flex cursor-pointer items-center gap-2 border-b border-[#181715]/40 pb-1 text-xs uppercase tracking-[0.22em] text-[#181715] transition-opacity hover:opacity-70"
-          >
-            Back to all projects
-          </button>
+          <div className="flex flex-wrap items-center gap-6 pt-2">
+            <Link
+              to="/contact"
+              onClick={onClose}
+              className="group inline-flex items-center gap-2.5 rounded-full border border-[#5c1223] bg-[#5c1223] px-6 py-3 text-xs font-medium uppercase tracking-[0.22em] text-[#fbf4e4] transition-colors hover:bg-[#7d1e33]"
+            >
+              <span>Start a Similar Project</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex cursor-pointer items-center gap-2 border-b border-[#181715]/40 pb-1 text-xs uppercase tracking-[0.22em] text-[#181715] transition-opacity hover:opacity-70"
+            >
+              Back to all projects
+            </button>
+          </div>
         </div>
       </motion.div>
     </motion.div>
@@ -508,33 +522,6 @@ export function ProjectsShowcase({ standalone = false }: { standalone?: boolean 
       className={`relative z-30 text-[#181715] ${standalone ? 'bg-[#e8dfd1]' : 'bg-[#050504]'}`}
     >
       <div className="mx-auto max-w-7xl px-6 pb-28 pt-24 md:px-12 md:pb-36 md:pt-28">
-        {/* Studio Practice Overview */}
-        <div className="projects-header-desc mb-20 grid grid-cols-1 gap-8 border-b border-[#181715]/15 pb-14 opacity-0 md:mb-28 md:grid-cols-12 md:gap-12 md:pb-16">
-          <div className="md:col-span-4">
-            <p className="text-xs uppercase tracking-[0.28em] text-[#7a6b57]">
-              The Practice
-            </p>
-            <h2 className="mt-3 text-3xl font-light tracking-tight md:text-5xl">
-              IRA Space Architects
-            </h2>
-          </div>
-          <div className="space-y-4 text-sm font-light leading-relaxed text-[#181715]/80 md:col-span-8 md:text-base">
-            <p>
-              IRA Space Architects is a multidisciplinary architecture and interior design studio
-              offering end-to-end design services in the realm of bespoke architecture, luxury
-              interiors, and spatial design.
-            </p>
-            <p>
-              With a distinctive design sensibility, the studio endeavours to create refined
-              residential and commercial spaces that embody individuality, functionality, and
-              timeless elegance. Our practice is defined by a meticulous approach to design, an
-              appreciation for materiality, and a commitment to architectural excellence. From
-              conceptualisation to execution, we curate cohesive spatial experiences that reflect
-              the aspirations and lifestyles of our clientele.
-            </p>
-          </div>
-        </div>
-
         <div
           className="projects-header-rule mb-16 flex flex-col justify-between gap-4 border-b border-transparent pb-8 md:mb-24 md:flex-row md:items-end"
           style={{ perspective: '900px' }}
