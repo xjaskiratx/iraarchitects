@@ -1,17 +1,59 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { ArrowUpRight, Check, ChevronDown, Mail } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { submitEnquiry } from '@/services/api'
 
-gsap.registerPlugin(ScrollTrigger)
-
 const COUNTRY_CODES = [
-  { code: '+91', label: 'IN +91' },
-  { code: '+1', label: 'US +1' },
-  { code: '+44', label: 'UK +44' },
-  { code: '+971', label: 'AE +971' },
-  { code: '+65', label: 'SG +65' },
+  { code: '+91', label: 'India (+91)' },
+  { code: '+1', label: 'USA / Canada (+1)' },
+  { code: '+44', label: 'United Kingdom (+44)' },
+  { code: '+971', label: 'UAE (+971)' },
+  { code: '+65', label: 'Singapore (+65)' },
+  { code: '+61', label: 'Australia (+61)' },
+  { code: '+64', label: 'New Zealand (+64)' },
+  { code: '+49', label: 'Germany (+49)' },
+  { code: '+33', label: 'France (+33)' },
+  { code: '+39', label: 'Italy (+39)' },
+  { code: '+34', label: 'Spain (+34)' },
+  { code: '+31', label: 'Netherlands (+31)' },
+  { code: '+41', label: 'Switzerland (+41)' },
+  { code: '+43', label: 'Austria (+43)' },
+  { code: '+32', label: 'Belgium (+32)' },
+  { code: '+46', label: 'Sweden (+46)' },
+  { code: '+47', label: 'Norway (+47)' },
+  { code: '+45', label: 'Denmark (+45)' },
+  { code: '+358', label: 'Finland (+358)' },
+  { code: '+353', label: 'Ireland (+353)' },
+  { code: '+351', label: 'Portugal (+351)' },
+  { code: '+30', label: 'Greece (+30)' },
+  { code: '+48', label: 'Poland (+48)' },
+  { code: '+90', label: 'Turkey (+90)' },
+  { code: '+966', label: 'Saudi Arabia (+966)' },
+  { code: '+974', label: 'Qatar (+974)' },
+  { code: '+968', label: 'Oman (+968)' },
+  { code: '+965', label: 'Kuwait (+965)' },
+  { code: '+973', label: 'Bahrain (+973)' },
+  { code: '+977', label: 'Nepal (+977)' },
+  { code: '+94', label: 'Sri Lanka (+94)' },
+  { code: '+880', label: 'Bangladesh (+880)' },
+  { code: '+975', label: 'Bhutan (+975)' },
+  { code: '+960', label: 'Maldives (+960)' },
+  { code: '+60', label: 'Malaysia (+60)' },
+  { code: '+62', label: 'Indonesia (+62)' },
+  { code: '+66', label: 'Thailand (+66)' },
+  { code: '+84', label: 'Vietnam (+84)' },
+  { code: '+63', label: 'Philippines (+63)' },
+  { code: '+852', label: 'Hong Kong (+852)' },
+  { code: '+81', label: 'Japan (+81)' },
+  { code: '+82', label: 'South Korea (+82)' },
+  { code: '+86', label: 'China (+86)' },
+  { code: '+27', label: 'South Africa (+27)' },
+  { code: '+254', label: 'Kenya (+254)' },
+  { code: '+234', label: 'Nigeria (+234)' },
+  { code: '+20', label: 'Egypt (+20)' },
+  { code: '+55', label: 'Brazil (+55)' },
+  { code: '+52', label: 'Mexico (+52)' },
 ]
 
 const PROJECT_TYPES = [
@@ -29,167 +71,61 @@ const BUDGET_RANGES = [
   '₹2.5Cr+',
 ]
 
-interface CustomDropdownProps {
-  id: string
-  label: string
-  value: string
-  options: string[]
-  placeholder: string
-  error?: string
-  onChange: (value: string) => void
-}
+const STEP_IMAGES = [
+  {
+    src: '/media/images/landscape6.jpeg',
+    alt: 'Completed architectural residence exterior at twilight',
+  },
+  {
+    src: '/media/images/landscape1.jpeg',
+    alt: 'Double-height living pavilion with warm timber ceiling',
+  },
+  {
+    src: '/media/images/landscape4.jpeg',
+    alt: 'Calm primary bedroom suite with natural light',
+  },
+  {
+    src: '/media/images/landscape2.jpeg',
+    alt: 'Courtyard dining room framed by greenery',
+  },
+  {
+    src: '/media/images/landscape8.jpeg',
+    alt: 'Finished architectural interior bathed in warm evening light',
+  },
+]
 
-function CustomDropdown({
-  id,
-  label,
-  value,
-  options,
-  placeholder,
-  error,
-  onChange,
-}: CustomDropdownProps) {
-  const [open, setOpen] = useState(false)
-  const wrapperRef = useRef<HTMLDivElement | null>(null)
+const TOTAL_STEPS = 4
 
-  useEffect(() => {
-    const handleOutside = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setOpen(false)
-      }
-    }
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    document.addEventListener('mousedown', handleOutside)
-    window.addEventListener('keydown', handleEsc)
-    return () => {
-      document.removeEventListener('mousedown', handleOutside)
-      window.removeEventListener('keydown', handleEsc)
-    }
-  }, [])
-
-  return (
-    <div ref={wrapperRef} className="relative">
-      <label
-        htmlFor={id}
-        className="mb-1 block text-[10px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/75"
-      >
-        {label}
-      </label>
-      <button
-        id={id}
-        type="button"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => setOpen((prev) => !prev)}
-        className={`flex w-full cursor-pointer items-center justify-between rounded-full border bg-white/5 px-4 py-2 text-left text-sm transition-colors focus:outline-none ${
-          error
-            ? 'border-red-400/80'
-            : open
-              ? 'border-[#8a263d]'
-              : 'border-white/20 hover:border-white/35'
-        }`}
-      >
-        <span className={value ? 'text-[var(--arch-ivory)]' : 'text-white/40'}>
-          {value || placeholder}
-        </span>
-        <ChevronDown
-          className={`h-4 w-4 text-[var(--arch-ivory)]/60 transition-transform duration-200 ${
-            open ? 'rotate-180 text-[#cfa15a]' : ''
-          }`}
-          aria-hidden="true"
-        />
-      </button>
-
-      {open && (
-        <ul
-          role="listbox"
-          className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-xl border border-white/20 bg-[#151113]/95 py-1.5 shadow-2xl backdrop-blur-xl"
-        >
-          {options.map((option) => {
-            const isSelected = option === value
-            return (
-              <li key={option} role="option" aria-selected={isSelected}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onChange(option)
-                    setOpen(false)
-                  }}
-                  className={`flex w-full cursor-pointer items-center justify-between px-4 py-2.5 text-left text-sm transition-colors ${
-                    isSelected
-                      ? 'bg-[#6b1d2f]/70 text-[#fff6ea]'
-                      : 'text-[var(--arch-ivory)]/85 hover:bg-[#6b1d2f]/40 hover:text-white'
-                  }`}
-                >
-                  <span>{option}</span>
-                  {isSelected && <Check className="h-3.5 w-3.5 text-[#e2b076]" aria-hidden="true" />}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-
-      {error && <p className="mt-1 text-xs text-red-300">{error}</p>}
-    </div>
-  )
-}
-
-interface FormErrors {
-  name?: string
-  email?: string
-  phone?: string
-  projectType?: string
-  budgetRange?: string
-  message?: string
-}
+type StepIndex = 0 | 1 | 2 | 3
+type ContactMethod = 'email' | 'phone'
 
 export function ContactSection() {
+  const prefersReducedMotion = useReducedMotion()
+
+  const [step, setStep] = useState<StepIndex>(0)
   const [name, setName] = useState('')
+  const [projectType, setProjectType] = useState('')
+  const [budgetRange, setBudgetRange] = useState('')
+  const [message, setMessage] = useState('')
+  const [contactMethod, setContactMethod] = useState<ContactMethod>('email')
   const [email, setEmail] = useState('')
   const [countryCode, setCountryCode] = useState('+91')
   const [codeMenuOpen, setCodeMenuOpen] = useState(false)
   const [phoneDigits, setPhoneDigits] = useState('')
-  const [projectType, setProjectType] = useState('')
-  const [budgetRange, setBudgetRange] = useState('')
-  const [message, setMessage] = useState('')
-  const [errors, setErrors] = useState<FormErrors>({})
+  const [error, setError] = useState<string | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
-  const [submitError, setSubmitError] = useState<string | null>(null)
-  const sectionRef = useRef<HTMLElement | null>(null)
+
   const codeRef = useRef<HTMLDivElement | null>(null)
+  const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const messageInputRef = useRef<HTMLTextAreaElement | null>(null)
+  const emailInputRef = useRef<HTMLInputElement | null>(null)
+  const phoneInputRef = useRef<HTMLInputElement | null>(null)
+  const hasInteractedRef = useRef(false)
 
-  useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
-
-    const ctx = gsap.context(() => {
-      const bgWrap = section.querySelector<HTMLElement>('.contact-bg-zoom')
-      if (bgWrap) {
-        gsap.fromTo(
-          bgWrap,
-          { scale: 1.24 },
-          {
-            scale: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top bottom',
-              end: 'top top',
-              scrub: true,
-            },
-          }
-        )
-      }
-    }, section)
-
-    return () => ctx.revert()
-  }, [])
+  const firstName = name.trim().split(/\s+/)[0] || ''
+  const activeImageIndex = submitted ? 4 : step
+  const progressPercent = submitted ? 100 : ((step + 1) / TOTAL_STEPS) * 100
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -201,372 +137,631 @@ export function ContactSection() {
     return () => document.removeEventListener('mousedown', handleOutside)
   }, [])
 
-  const validate = (): FormErrors => {
-    const next: FormErrors = {}
-    if (name.trim().length < 2) {
-      next.name = 'Please enter your full name.'
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      next.email = 'Please enter a valid email address.'
-    }
-    if (!/^\d{10}$/.test(phoneDigits)) {
-      next.phone = 'Please enter a valid 10-digit phone number.'
-    }
-    if (!projectType) {
-      next.projectType = 'Please select a project type.'
-    }
-    if (!budgetRange) {
-      next.budgetRange = 'Please select an approximate budget.'
-    }
-    if (message.trim().length < 10) {
-      next.message = 'Please share a brief message (at least 10 characters).'
-    }
-    return next
+  // Gently focus the active field when advancing between steps
+  useEffect(() => {
+    if (!hasInteractedRef.current || submitted) return
+    const timer = window.setTimeout(() => {
+      if (step === 0) nameInputRef.current?.focus({ preventScroll: true })
+      if (step === 2) messageInputRef.current?.focus({ preventScroll: true })
+      if (step === 3) {
+        if (contactMethod === 'email') {
+          emailInputRef.current?.focus({ preventScroll: true })
+        } else {
+          phoneInputRef.current?.focus({ preventScroll: true })
+        }
+      }
+    }, 320)
+    return () => window.clearTimeout(timer)
+  }, [step, contactMethod, submitted])
+
+  const fadeMotion = {
+    initial: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 14 },
+    animate: { opacity: 1, y: 0 },
+    exit: prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -12 },
+    transition: { duration: prefersReducedMotion ? 0.2 : 0.42, ease: [0.22, 1, 0.36, 1] as const },
   }
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    setSubmitError(null)
+  const goToStep = (next: StepIndex) => {
+    hasInteractedRef.current = true
+    setError(null)
+    setStep(next)
+  }
 
-    const validationErrors = validate()
-    setErrors(validationErrors)
-    if (Object.keys(validationErrors).length > 0) return
+  const handleAdvance = async () => {
+    hasInteractedRef.current = true
+    setError(null)
 
-    setIsSubmitting(true)
-
-    const result = await submitEnquiry({
-      name: name.trim(),
-      email: email.trim(),
-      phone: `${countryCode} ${phoneDigits}`,
-      projectType,
-      budgetRange,
-      message: message.trim(),
-    })
-
-    setIsSubmitting(false)
-
-    if (!result.ok) {
-      setSubmitError(result.error ?? 'Could not send enquiry. Please try again.')
+    if (step === 0) {
+      if (name.trim().length < 2) {
+        setError('Please enter your name to begin.')
+        return
+      }
+      goToStep(1)
       return
     }
 
-    setSubmitted(true)
+    if (step === 1) {
+      if (!projectType && !budgetRange) {
+        setError('Please select a project type and an approximate budget.')
+        return
+      }
+      if (!projectType) {
+        setError('Please select the type of project.')
+        return
+      }
+      if (!budgetRange) {
+        setError('Please select an approximate budget.')
+        return
+      }
+      goToStep(2)
+      return
+    }
+
+    if (step === 2) {
+      goToStep(3)
+      return
+    }
+
+    if (step === 3) {
+      if (contactMethod === 'email') {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+          setError('Please enter a valid email address.')
+          return
+        }
+      } else {
+        if (!/^\d{10}$/.test(phoneDigits)) {
+          setError('Please enter a valid 10-digit phone number.')
+          return
+        }
+      }
+
+      setIsSubmitting(true)
+      const result = await submitEnquiry({
+        name: name.trim(),
+        email: contactMethod === 'email' ? email.trim() : '',
+        phone: contactMethod === 'phone' ? `${countryCode} ${phoneDigits}` : undefined,
+        projectType,
+        budgetRange,
+        message: message.trim(),
+      })
+      setIsSubmitting(false)
+
+      if (!result.ok) {
+        setError(result.error ?? 'Could not send enquiry. Please try again.')
+        return
+      }
+
+      setSubmitted(true)
+    }
+  }
+
+  const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    void handleAdvance()
+  }
+
+  const handleReset = () => {
+    hasInteractedRef.current = true
+    setSubmitted(false)
+    setStep(0)
+    setName('')
+    setProjectType('')
+    setBudgetRange('')
+    setMessage('')
+    setContactMethod('email')
+    setEmail('')
+    setPhoneDigits('')
+    setError(null)
   }
 
   return (
     <section
-      ref={sectionRef}
       id="contact"
-      aria-label="Connect with the studio"
-      className="relative z-30 flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#0b0a09] text-[var(--arch-ivory)]"
+      aria-label="Connect with IRA Space Architects"
+      className="relative grid min-h-[100dvh] w-full grid-cols-1 bg-[#3e0b16] lg:grid-cols-2"
     >
-      {/* Full-screen house background with parallax zoom-out */}
-      <div className="contact-bg-zoom pointer-events-none absolute inset-0 will-change-transform">
-        <img
-          src="/media/images/landscape6.jpeg"
-          alt="Completed architectural residence"
-          width={1280}
-          height={984}
-          loading="lazy"
-          className="h-full w-full object-cover"
+      {/* Left Half: Full-bleed architectural photography with soft step crossfade */}
+      <div className="relative min-h-[38svh] w-full overflow-hidden bg-[#14080b] lg:min-h-[100dvh]">
+        <AnimatePresence mode="sync">
+          <motion.img
+            key={STEP_IMAGES[activeImageIndex].src}
+            src={STEP_IMAGES[activeImageIndex].src}
+            alt={STEP_IMAGES[activeImageIndex].alt}
+            initial={{ opacity: 0, scale: prefersReducedMotion ? 1 : 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.25 : 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </AnimatePresence>
+
+        {/* Subtle editorial scrim so top navbar & edge transition feel seamless */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/45"
         />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-24 bg-gradient-to-l from-[#3e0b16]/45 to-transparent lg:block"
+        />
+
+        {/* Quiet architectural caption anchored at bottom-left */}
+        <div className="absolute inset-x-0 bottom-0 z-10 p-6 sm:p-10 lg:p-14">
+          <p className="text-[10px] font-medium uppercase tracking-[0.34em] text-[#e2b076]">
+            IRA Space Architects
+          </p>
+          <p className="mt-2 max-w-sm font-display text-2xl font-light leading-snug text-[#fbf4e4] sm:text-3xl">
+            Every enduring space begins with a quiet conversation.
+          </p>
+        </div>
       </div>
+
+      {/* Right Half: Cherry Red Wine intake experience with gold labels & white-gold answer lines */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-[#2a0c14]/35 to-black/55"
-      />
+        className="relative flex min-h-[62svh] w-full flex-col justify-between px-7 pb-14 pt-12 text-[#fbf4e4] sm:px-14 lg:min-h-[100dvh] lg:px-16 lg:pb-14 lg:pt-28 xl:px-24"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 20% 15%, rgba(138, 38, 61, 0.42) 0%, transparent 55%), linear-gradient(160deg, #5d1223 0%, #480d1a 52%, #310811 100%)',
+        }}
+      >
+        {/* Top subtle progress header */}
+        <div className="mx-auto w-full max-w-lg">
+          <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.3em] text-[#e2b076]">
+            <span>{submitted ? 'Complete' : `Step 0${step + 1} / 0${TOTAL_STEPS}`}</span>
+            <span>Private Enquiry</span>
+          </div>
+          <div className="mt-3 h-px w-full bg-[#e2b076]/20" aria-hidden="true">
+            <motion.div
+              className="h-full bg-gradient-to-r from-[#d4a25e] to-[#fff2d4]"
+              initial={false}
+              animate={{ width: `${progressPercent}%` }}
+              transition={{ duration: prefersReducedMotion ? 0.15 : 0.55, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </div>
+        </div>
 
-      {/* Centered frosted-glass form panel (cleared cleanly below the fixed navbar and above the footer) */}
-      <div className="relative z-10 flex w-full flex-1 items-center justify-center px-6 pb-4 pt-20 md:px-12 md:pb-6 md:pt-24">
-        <div className="w-full max-w-2xl rounded-3xl border border-white/20 bg-black/40 p-6 shadow-2xl backdrop-blur-xl md:p-8">
-          <h2 className="mb-5 text-center text-3xl font-light tracking-tight md:text-4xl">
-            Get in Touch
-          </h2>
+        {/* Center Stage: Step-by-step fading form */}
+        <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center py-12 lg:py-16">
+          <AnimatePresence mode="wait">
+            {submitted ? (
+              <motion.div key="done" {...fadeMotion} className="space-y-7">
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#e2b076]/60 text-[#fff3d6]">
+                  <Check className="h-5 w-5" strokeWidth={1.6} aria-hidden="true" />
+                </div>
 
-          {submitted ? (
-            <div className="flex flex-col items-center gap-4 py-8 text-center">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#8a263d]/70 bg-[#6b1d2f]/60 text-[#f6f4ef]">
-                <Check className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="text-2xl font-light tracking-tight">Enquiry Received</h3>
-              <p className="text-sm font-light leading-relaxed text-[var(--arch-ivory)]/80">
-                Thank you, {name || 'there'}. We have received your message and will reach out
-                shortly.
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSubmitted(false)
-                  setName('')
-                  setEmail('')
-                  setPhoneDigits('')
-                  setProjectType('')
-                  setBudgetRange('')
-                  setMessage('')
-                  setErrors({})
-                }}
-                className="mt-2 cursor-pointer border-b border-[#cfa15a]/70 pb-1 text-xs uppercase tracking-[0.22em] text-[var(--arch-ivory)] transition-opacity hover:opacity-75"
-              >
-                Send another enquiry
-              </button>
-            </div>
-          ) : (
-            <form noValidate onSubmit={handleSubmit} className="space-y-4">
-              {/* Name */}
-              <div>
-                <label
-                  htmlFor="contact-name"
-                  className="mb-1 block text-[10px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/75"
-                >
-                  Name
-                </label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value)
-                    if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }))
-                  }}
-                  placeholder="Your full name"
-                  className={`w-full rounded-full border bg-white/5 px-4 py-2 text-sm text-[var(--arch-ivory)] placeholder:text-white/35 focus:outline-none ${
-                    errors.name
-                      ? 'border-red-400/80'
-                      : 'border-white/20 focus:border-[#8a263d]'
-                  }`}
-                />
-                {errors.name && <p className="mt-0.5 text-[11px] text-red-300">{errors.name}</p>}
-              </div>
+                <div>
+                  <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#e2b076]">
+                    Enquiry Received
+                  </p>
+                  <h1 className="mt-3 font-display text-4xl font-light leading-[1.08] tracking-tight text-[#fff8ea] sm:text-5xl">
+                    Thank you, {firstName}.
+                  </h1>
+                  <p className="mt-4 text-sm font-light leading-relaxed text-[#fbf4e4]/75 sm:text-base">
+                    Our studio has received your brief and will reach out via{' '}
+                    <span className="text-[#fff3d6]">
+                      {contactMethod === 'email' ? email.trim() : `${countryCode} ${phoneDigits}`}
+                    </span>{' '}
+                    shortly.
+                  </p>
+                </div>
 
-              {/* Email (separate line) */}
-              <div>
-                <label
-                  htmlFor="contact-email"
-                  className="mb-1 block text-[10px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/75"
-                >
-                  Email
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => {
-                    setEmail(e.target.value)
-                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }))
-                  }}
-                  placeholder="you@example.com"
-                  className={`w-full rounded-full border bg-white/5 px-4 py-2 text-sm text-[var(--arch-ivory)] placeholder:text-white/35 focus:outline-none ${
-                    errors.email
-                      ? 'border-red-400/80'
-                      : 'border-white/20 focus:border-[#8a263d]'
-                  }`}
-                />
-                {errors.email && <p className="mt-0.5 text-[11px] text-red-300">{errors.email}</p>}
-              </div>
+                <dl className="grid grid-cols-2 gap-6 border-t border-[#e2b076]/25 pt-6 text-xs">
+                  <div>
+                    <dt className="uppercase tracking-[0.22em] text-[#e2b076]/85">Project</dt>
+                    <dd className="mt-1.5 text-sm font-light text-[#fff6e2]">{projectType}</dd>
+                  </div>
+                  <div>
+                    <dt className="uppercase tracking-[0.22em] text-[#e2b076]/85">Budget</dt>
+                    <dd className="mt-1.5 text-sm font-light text-[#fff6e2]">{budgetRange}</dd>
+                  </div>
+                </dl>
 
-              {/* Phone (separate line, split into Country Code + 10 digits) */}
-              <div>
-                <label
-                  htmlFor="contact-phone"
-                  className="mb-1 block text-[10px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/75"
-                >
-                  Phone
-                </label>
-                <div className="flex gap-2">
-                  <div ref={codeRef} className="relative w-28 shrink-0">
-                    <button
-                      type="button"
-                      aria-haspopup="listbox"
-                      aria-expanded={codeMenuOpen}
-                      onClick={() => setCodeMenuOpen((prev) => !prev)}
-                      className={`flex w-full cursor-pointer items-center justify-between rounded-full border bg-white/5 px-3.5 py-2 text-sm text-[var(--arch-ivory)] transition-colors focus:outline-none ${
-                        codeMenuOpen
-                          ? 'border-[#8a263d]'
-                          : 'border-white/20 hover:border-white/35'
-                      }`}
-                    >
-                      <span>{countryCode}</span>
-                      <ChevronDown
-                        className={`h-3.5 w-3.5 text-white/60 transition-transform ${
-                          codeMenuOpen ? 'rotate-180 text-[#cfa15a]' : ''
-                        }`}
-                        aria-hidden="true"
-                      />
-                    </button>
+                <div className="flex flex-wrap items-center gap-6 pt-2">
+                  <Link
+                    to="/projects"
+                    className="inline-flex items-center gap-2 border-b border-[#fff2d4]/70 pb-1 text-xs uppercase tracking-[0.24em] text-[#fff6e2] transition-colors hover:border-[#e2b076] hover:text-[#e2b076]"
+                  >
+                    <span>Explore Projects</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="cursor-pointer text-xs uppercase tracking-[0.24em] text-[#e2b076]/80 transition-colors hover:text-[#fff6e2]"
+                  >
+                    Send Another Enquiry
+                  </button>
+                </div>
+              </motion.div>
+            ) : (
+              <form key="intake" noValidate onSubmit={handleFormSubmit} className="w-full">
+                <AnimatePresence mode="wait">
+                  {/* STEP 1: Name Only */}
+                  {step === 0 && (
+                    <motion.div key="step-name" {...fadeMotion} className="space-y-8">
+                      <div>
+                        <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#e2b076]">
+                          Let&apos;s Begin
+                        </p>
+                        <h1 className="mt-3 font-display text-4xl font-light leading-[1.08] tracking-tight text-[#fff8ea] sm:text-5xl">
+                          May we have your name?
+                        </h1>
+                      </div>
 
-                    {codeMenuOpen && (
-                      <ul
-                        role="listbox"
-                        className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-2xl border border-white/20 bg-[#151113]/95 py-1 shadow-2xl backdrop-blur-xl"
+                      <div>
+                        <label
+                          htmlFor="intake-name"
+                          className="block text-[11px] font-medium uppercase tracking-[0.26em] text-[#e2b076]"
+                        >
+                          Full Name
+                        </label>
+                        <input
+                          ref={nameInputRef}
+                          id="intake-name"
+                          type="text"
+                          autoComplete="name"
+                          value={name}
+                          onChange={(e) => {
+                            setName(e.target.value)
+                            if (error) setError(null)
+                          }}
+                          placeholder="Type your name"
+                          className="mt-3 w-full border-0 border-b border-[#f5e6c8]/55 bg-transparent pb-3 text-xl font-light tracking-wide text-[#fff8ea] placeholder:text-[#f5e6c8]/35 focus:border-[#fff6de] focus:outline-none sm:text-2xl"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* STEP 2: Project Type & Approx Budget */}
+                  {step === 1 && (
+                    <motion.div key="step-scope" {...fadeMotion} className="space-y-8">
+                      <div>
+                        <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#e2b076]">
+                          Nice to meet you{firstName ? `, ${firstName}` : ''}
+                        </p>
+                        <h1 className="mt-3 font-display text-4xl font-light leading-[1.08] tracking-tight text-[#fff8ea] sm:text-5xl">
+                          Tell us about the scope.
+                        </h1>
+                      </div>
+
+                      {/* Project Type */}
+                      <fieldset>
+                        <legend className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#e2b076]">
+                          Type of Project
+                        </legend>
+                        <div className="mt-4 flex flex-wrap gap-3">
+                          {PROJECT_TYPES.map((type) => {
+                            const selected = projectType === type
+                            return (
+                              <button
+                                key={type}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => {
+                                  setProjectType(type)
+                                  if (error) setError(null)
+                                }}
+                                className={`cursor-pointer rounded-full border px-5 py-2.5 text-xs uppercase tracking-[0.18em] transition-colors duration-75 ${
+                                  selected
+                                    ? 'border-[#fff2d4] bg-[#fff2d4] text-[#4a0d1b]'
+                                    : 'border-[#e2b076]/40 bg-[#fff2d4]/0 text-[#fbf4e4]/90 hover:border-[#e2b076] hover:text-[#fff8ea]'
+                                }`}
+                              >
+                                {type}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </fieldset>
+
+                      {/* Approx Budget */}
+                      <fieldset>
+                        <legend className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#e2b076]">
+                          Approximate Budget
+                        </legend>
+                        <div className="mt-4 flex flex-wrap gap-3">
+                          {BUDGET_RANGES.map((range) => {
+                            const selected = budgetRange === range
+                            return (
+                              <button
+                                key={range}
+                                type="button"
+                                aria-pressed={selected}
+                                onClick={() => {
+                                  setBudgetRange(range)
+                                  if (error) setError(null)
+                                }}
+                                className={`cursor-pointer rounded-full border px-5 py-2.5 text-xs tracking-[0.08em] transition-colors duration-75 ${
+                                  selected
+                                    ? 'border-[#fff2d4] bg-[#fff2d4] text-[#4a0d1b]'
+                                    : 'border-[#e2b076]/40 bg-[#fff2d4]/0 text-[#fbf4e4]/90 hover:border-[#e2b076] hover:text-[#fff8ea]'
+                                }`}
+                              >
+                                {range}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </fieldset>
+                    </motion.div>
+                  )}
+
+                  {/* STEP 3: Optional Message */}
+                  {step === 2 && (
+                    <motion.div key="step-message" {...fadeMotion} className="space-y-8">
+                      <div>
+                        <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#e2b076]">
+                          Optional Note
+                        </p>
+                        <h1 className="mt-3 font-display text-4xl font-light leading-[1.08] tracking-tight text-[#fff8ea] sm:text-5xl">
+                          Anything you&apos;d like to share?
+                        </h1>
+                        <p className="mt-3 text-sm font-light text-[#fbf4e4]/70">
+                          Location, timeline, or an early thought — or simply skip ahead.
+                        </p>
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor="intake-message"
+                          className="block text-[11px] font-medium uppercase tracking-[0.26em] text-[#e2b076]"
+                        >
+                          Message (Optional)
+                        </label>
+                        <textarea
+                          ref={messageInputRef}
+                          id="intake-message"
+                          rows={3}
+                          value={message}
+                          onChange={(e) => {
+                            setMessage(e.target.value)
+                            if (error) setError(null)
+                          }}
+                          placeholder="Share a brief note about your site or vision..."
+                          className="mt-3 w-full resize-none border-0 border-b border-[#f5e6c8]/55 bg-transparent pb-3 text-lg font-light leading-relaxed text-[#fff8ea] placeholder:text-[#f5e6c8]/35 focus:border-[#fff6de] focus:outline-none sm:text-xl"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {/* STEP 4: Email OR Phone */}
+                  {step === 3 && (
+                    <motion.div key="step-contact" {...fadeMotion} className="space-y-8">
+                      <div>
+                        <p className="text-[11px] font-medium uppercase tracking-[0.3em] text-[#e2b076]">
+                          Final Step
+                        </p>
+                        <h1 className="mt-3 font-display text-4xl font-light leading-[1.08] tracking-tight text-[#fff8ea] sm:text-5xl">
+                          How should we reach you?
+                        </h1>
+                        <p className="mt-3 text-sm font-light text-[#fbf4e4]/70">
+                          Choose whichever suits you best — email or phone.
+                        </p>
+                      </div>
+
+                      {/* Toggle: Email vs Phone */}
+                      <div
+                        className="inline-flex rounded-full border border-[#e2b076]/40 p-1"
+                        role="tablist"
+                        aria-label="Preferred contact method"
                       >
-                        {COUNTRY_CODES.map((entry) => (
-                          <li key={entry.code} role="option" aria-selected={entry.code === countryCode}>
+                        {(['email', 'phone'] as const).map((method) => {
+                          const active = contactMethod === method
+                          return (
                             <button
+                              key={method}
                               type="button"
+                              role="tab"
+                              aria-selected={active}
                               onClick={() => {
-                                setCountryCode(entry.code)
-                                setCodeMenuOpen(false)
+                                hasInteractedRef.current = true
+                                setContactMethod(method)
+                                setError(null)
                               }}
-                              className={`w-full cursor-pointer px-3 py-2 text-left text-xs transition-colors ${
-                                entry.code === countryCode
-                                  ? 'bg-[#6b1d2f]/70 text-[#fff6ea]'
-                                  : 'text-[var(--arch-ivory)]/85 hover:bg-[#6b1d2f]/40'
+                              className={`cursor-pointer rounded-full px-5 py-2 text-[11px] font-medium uppercase tracking-[0.22em] transition-colors duration-200 ${
+                                active
+                                  ? 'bg-[#fff2d4] text-[#4a0d1b]'
+                                  : 'text-[#e2b076]/90 hover:text-[#fff8ea]'
                               }`}
                             >
-                              {entry.label}
+                              {method === 'email' ? 'Email' : 'Phone Number'}
                             </button>
-                          </li>
-                        ))}
-                      </ul>
+                          )
+                        })}
+                      </div>
+
+                      <AnimatePresence mode="wait">
+                        {contactMethod === 'email' ? (
+                          <motion.div
+                            key="method-email"
+                            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
+                            transition={{ duration: 0.25 }}
+                          >
+                            <label
+                              htmlFor="intake-email"
+                              className="block text-[11px] font-medium uppercase tracking-[0.26em] text-[#e2b076]"
+                            >
+                              Email Address
+                            </label>
+                            <input
+                              ref={emailInputRef}
+                              id="intake-email"
+                              type="email"
+                              inputMode="email"
+                              autoComplete="email"
+                              value={email}
+                              onChange={(e) => {
+                                setEmail(e.target.value)
+                                if (error) setError(null)
+                              }}
+                              placeholder="you@example.com"
+                              className="mt-3 w-full border-0 border-b border-[#f5e6c8]/55 bg-transparent pb-3 text-xl font-light text-[#fff8ea] placeholder:text-[#f5e6c8]/35 focus:border-[#fff6de] focus:outline-none sm:text-2xl"
+                            />
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="method-phone"
+                            initial={{ opacity: 0, y: prefersReducedMotion ? 0 : 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: prefersReducedMotion ? 0 : -8 }}
+                            transition={{ duration: 0.25 }}
+                          >
+                            <label
+                              htmlFor="intake-phone"
+                              className="block text-[11px] font-medium uppercase tracking-[0.26em] text-[#e2b076]"
+                            >
+                              Phone Number
+                            </label>
+                            <div className="mt-3 flex items-end gap-4">
+                              <div ref={codeRef} className="relative w-24 shrink-0">
+                                <button
+                                  type="button"
+                                  aria-haspopup="listbox"
+                                  aria-expanded={codeMenuOpen}
+                                  onClick={() => setCodeMenuOpen((prev) => !prev)}
+                                  className="flex w-full cursor-pointer items-center justify-between border-0 border-b border-[#f5e6c8]/55 bg-transparent pb-3 text-lg font-light text-[#fff8ea] focus:border-[#fff6de] focus:outline-none sm:text-xl"
+                                >
+                                  <span>{countryCode}</span>
+                                  <ChevronDown
+                                    className={`h-4 w-4 text-[#e2b076] transition-transform ${
+                                      codeMenuOpen ? 'rotate-180' : ''
+                                    }`}
+                                    aria-hidden="true"
+                                  />
+                                </button>
+
+                                {codeMenuOpen && (
+                                  <ul
+                                    role="listbox"
+                                    data-lenis-prevent
+                                    onWheel={(e) => e.stopPropagation()}
+                                    onTouchMove={(e) => e.stopPropagation()}
+                                    className="absolute left-0 z-30 mt-2 max-h-60 w-52 overflow-y-auto overscroll-contain rounded-xl border border-[#e2b076]/35 bg-[#310811]/98 py-1.5 shadow-2xl backdrop-blur-xl"
+                                  >
+                                    {COUNTRY_CODES.map((entry) => (
+                                      <li
+                                        key={entry.code}
+                                        role="option"
+                                        aria-selected={entry.code === countryCode}
+                                      >
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setCountryCode(entry.code)
+                                            setCodeMenuOpen(false)
+                                          }}
+                                          className={`w-full cursor-pointer px-3.5 py-2 text-left text-xs transition-colors duration-75 ${
+                                            entry.code === countryCode
+                                              ? 'bg-[#e2b076]/25 text-[#fff8ea]'
+                                              : 'text-[#fbf4e4]/80 hover:bg-[#e2b076]/15 hover:text-[#fff8ea]'
+                                          }`}
+                                        >
+                                          {entry.label}
+                                        </button>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
+
+                              <input
+                                ref={phoneInputRef}
+                                id="intake-phone"
+                                type="tel"
+                                inputMode="numeric"
+                                autoComplete="tel-national"
+                                maxLength={10}
+                                value={phoneDigits}
+                                onChange={(e) => {
+                                  const digits = e.target.value.replace(/\D/g, '').slice(0, 10)
+                                  setPhoneDigits(digits)
+                                  if (error) setError(null)
+                                }}
+                                placeholder="10-digit number"
+                                className="w-full border-0 border-b border-[#f5e6c8]/55 bg-transparent pb-3 text-xl font-light tracking-wider text-[#fff8ea] placeholder:text-[#f5e6c8]/35 focus:border-[#fff6de] focus:outline-none sm:text-2xl"
+                              />
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {/* Inline validation message */}
+                <div className="min-h-6 pt-4" aria-live="polite">
+                  {error && <p className="text-xs tracking-wide text-[#ffd6c9]">{error}</p>}
+                </div>
+
+                {/* Controls */}
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#e2b076]/20 pt-6">
+                  <div>
+                    {step > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => goToStep((step - 1) as StepIndex)}
+                        className="inline-flex cursor-pointer items-center gap-2 text-xs uppercase tracking-[0.22em] text-[#e2b076]/85 transition-colors hover:text-[#fff8ea]"
+                      >
+                        <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Back</span>
+                      </button>
+                    ) : (
+                      <span className="text-[11px] tracking-[0.16em] text-[#e2b076]/60">
+                        Press Enter to continue
+                      </span>
                     )}
                   </div>
 
-                  <input
-                    id="contact-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    maxLength={10}
-                    value={phoneDigits}
-                    onChange={(e) => {
-                      const digits = e.target.value.replace(/\D/g, '').slice(0, 10)
-                      setPhoneDigits(digits)
-                      if (errors.phone) setErrors((prev) => ({ ...prev, phone: undefined }))
-                    }}
-                    placeholder="10-digit number"
-                    className={`w-full rounded-full border bg-white/5 px-4 py-2 text-sm tracking-wide text-[var(--arch-ivory)] placeholder:text-white/35 focus:outline-none ${
-                      errors.phone
-                        ? 'border-red-400/80'
-                        : 'border-white/20 focus:border-[#8a263d]'
-                    }`}
-                  />
+                  <div className="flex items-center gap-5">
+                    {step === 2 && (
+                      <button
+                        type="button"
+                        onClick={() => goToStep(3)}
+                        className="cursor-pointer text-xs uppercase tracking-[0.22em] text-[#e2b076]/80 transition-colors hover:text-[#fff8ea]"
+                      >
+                        Skip
+                      </button>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-[#fff2d4]/80 bg-[#fff2d4] px-7 py-3 text-xs font-medium uppercase tracking-[0.24em] text-[#4a0d1b] transition-colors duration-200 hover:bg-[#e2b076] hover:border-[#e2b076] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <span>
+                        {step === 3
+                          ? isSubmitting
+                            ? 'Sending...'
+                            : 'Send Enquiry'
+                          : 'Continue'}
+                      </span>
+                      {step === 3 ? (
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  </div>
                 </div>
-                {errors.phone && <p className="mt-0.5 text-[11px] text-red-300">{errors.phone}</p>}
-              </div>
+              </form>
+            )}
+          </AnimatePresence>
+        </div>
 
-              {/* Project Type & Approx Project Budget side by side */}
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <CustomDropdown
-                  id="contact-type"
-                  label="Project Type"
-                  value={projectType}
-                  options={PROJECT_TYPES}
-                  placeholder="Select project type"
-                  error={errors.projectType}
-                  onChange={(val) => {
-                    setProjectType(val)
-                    if (errors.projectType) setErrors((prev) => ({ ...prev, projectType: undefined }))
-                  }}
-                />
-
-                <CustomDropdown
-                  id="contact-budget"
-                  label="Approx. Project Budget"
-                  value={budgetRange}
-                  options={BUDGET_RANGES}
-                  placeholder="Select budget range"
-                  error={errors.budgetRange}
-                  onChange={(val) => {
-                    setBudgetRange(val)
-                    if (errors.budgetRange) setErrors((prev) => ({ ...prev, budgetRange: undefined }))
-                  }}
-                />
-              </div>
-
-              {/* Brief Message */}
-              <div>
-                <label
-                  htmlFor="contact-message"
-                  className="mb-1 block text-[10px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/75"
-                >
-                  Brief Message
-                </label>
-                <textarea
-                  id="contact-message"
-                  rows={3}
-                  value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value)
-                    if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }))
-                  }}
-                  placeholder="Tell us about your project, location, or timeline..."
-                  className={`w-full resize-none rounded-2xl border bg-white/5 px-4 py-2 text-sm text-[var(--arch-ivory)] placeholder:text-white/35 focus:outline-none ${
-                    errors.message
-                      ? 'border-red-400/80'
-                      : 'border-white/20 focus:border-[#8a263d]'
-                  }`}
-                />
-                {errors.message && <p className="mt-0.5 text-[11px] text-red-300">{errors.message}</p>}
-              </div>
-
-              {submitError && <p className="text-xs text-red-300">{submitError}</p>}
-
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#8a263d] bg-[#6b1d2f] px-5 py-2.5 text-xs uppercase tracking-[0.24em] text-[#fff8eb] transition-colors hover:bg-[#8a263d] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <span>{isSubmitting ? 'Sending...' : 'Connect With Us'}</span>
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
-            </form>
-          )}
+        {/* Quiet bottom line */}
+        <div className="mx-auto flex w-full max-w-lg items-center justify-between text-[10px] uppercase tracking-[0.26em] text-[#e2b076]/55">
+          <span>{submitted ? 'We respond within 24 hours' : 'Takes under a minute'}</span>
+          <span>Est. 2015</span>
         </div>
       </div>
-
-      {/* Minimal footer with softly masked top edge, vertically aligned with the 66px AI bot circle */}
-      <footer className="relative z-10 px-6 pb-5 pt-5 sm:pb-6 sm:pt-6 md:px-12">
-        <div
-          aria-hidden="true"
-          className="footer-top-mask pointer-events-none absolute inset-x-0 -top-8 bottom-0 bg-gradient-to-t from-black/60 via-black/30 to-transparent backdrop-blur-md"
-        />
-        <div className="relative z-10 mx-auto grid min-h-[66px] max-w-7xl grid-cols-1 items-center gap-3 text-[11px] uppercase tracking-[0.22em] text-[var(--arch-ivory)]/70 sm:grid-cols-3">
-          <span className="text-center sm:text-left">Ira Space Architects</span>
-
-          <div className="flex items-center justify-center gap-5" aria-label="Social links">
-            <a
-              href="#"
-              aria-label="Instagram"
-              onClick={(e) => e.preventDefault()}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--arch-ivory)]/75 transition-colors hover:border-[#e2b076]/55 hover:text-[#e2b076]"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                <circle cx="12" cy="12" r="4.5" />
-                <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none" />
-              </svg>
-            </a>
-            <a
-              href="#"
-              aria-label="LinkedIn"
-              onClick={(e) => e.preventDefault()}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--arch-ivory)]/75 transition-colors hover:border-[#e2b076]/55 hover:text-[#e2b076]"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5" aria-hidden="true">
-                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
-                <rect x="2" y="9" width="4" height="12" />
-                <circle cx="4" cy="4" r="2" />
-              </svg>
-            </a>
-            <a
-              href="#"
-              aria-label="Email"
-              onClick={(e) => e.preventDefault()}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[var(--arch-ivory)]/75 transition-colors hover:border-[#e2b076]/55 hover:text-[#e2b076]"
-            >
-              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-
-          <a
-            href="https://jsx-studios.vercel.app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-center transition-colors hover:text-[#e2b076] sm:pr-24 sm:text-right"
-          >
-            Developed by JSX Studios
-          </a>
-        </div>
-      </footer>
     </section>
   )
 }
