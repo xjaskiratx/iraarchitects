@@ -14,6 +14,7 @@ import {
   Upload,
   X,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 import { JOB_LISTINGS, type JobListing } from '@/data/careersData'
 import { isSupabaseConfigured, supabase } from '@/lib/supabase'
@@ -32,7 +33,7 @@ interface JobApplication {
   portfolioFileName?: string
   resumePath?: string
   portfolioPath?: string
-  status: 'Submitted' | 'Under Review' | 'Shortlisted'
+  status: 'Submitted' | 'Under Review' | 'Shortlisted' | 'Rejected'
   createdAt: string
 }
 
@@ -65,7 +66,9 @@ function StatusBadge({ status }: { status: JobApplication['status'] }) {
       ? 'border-[#2f6f4e]/40 bg-[#2f6f4e]/10 text-[#1d4f35]'
       : status === 'Under Review'
         ? 'border-[#b8793b]/45 bg-[#b8793b]/12 text-[#734517]'
-        : 'border-[#5c1223]/30 bg-[#5c1223]/8 text-[#5c1223]'
+        : status === 'Rejected'
+          ? 'border-[#9e1c34]/35 bg-[#9e1c34]/10 text-[#8a192e]'
+          : 'border-[#5c1223]/30 bg-[#5c1223]/8 text-[#5c1223]'
 
   return (
     <span
@@ -1022,6 +1025,15 @@ export function CareersPortal() {
             )}
           </div>
         )}
+        {/* Subtle link to Admin Pipeline */}
+        <div className="mt-12 flex justify-end border-t border-[#5c1223]/12 pt-6">
+          <Link
+            to="/careers/admin"
+            className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#8a263d]/75 transition-colors hover:text-[#4d0f1d]"
+          >
+            Admin Pipeline →
+          </Link>
+        </div>
       </div>
 
       {createPortal(

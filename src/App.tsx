@@ -10,6 +10,7 @@ import { SmoothScrollProvider } from '@/components/layout/SmoothScrollProvider'
 import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 import { AboutSection } from '@/components/sections/AboutSection'
 import { BlueprintRoomVideo } from '@/components/sections/BlueprintRoomVideo'
+import { CareersAdmin } from '@/components/sections/CareersAdmin'
 import { CareersPortal } from '@/components/sections/CareersPortal'
 import { ContactSection } from '@/components/sections/ContactSection'
 import { FaqSection } from '@/components/sections/FaqSection'
@@ -216,6 +217,16 @@ function CareersPage() {
   )
 }
 
+function CareersAdminPage() {
+  return (
+    <main className="relative min-h-screen bg-[#f4efe6]">
+      <Navbar />
+      <CareersAdmin />
+      <Footer />
+    </main>
+  )
+}
+
 function ContactPage() {
   return (
     <main className="relative min-h-screen bg-[#0b0a09]">
@@ -247,6 +258,7 @@ function AnimatedRoutes() {
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/careers" element={<CareersPage />} />
+          <Route path="/careers/admin" element={<CareersAdminPage />} />
           <Route path="/contact" element={<ContactPage />} />
         </Routes>
       </motion.div>
