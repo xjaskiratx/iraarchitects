@@ -1,18 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
-import gsap from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { X } from 'lucide-react'
+import { ArrowUpRight, X } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
 import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 
-gsap.registerPlugin(ScrollTrigger)
-
-interface ServiceTile {
+interface FeaturedService {
   id: string
-  serviceName: string
-  title: string
-  subtitle: string
+  number: string
+  name: string
   description: string
   src: string
   alt: string
@@ -20,47 +16,25 @@ interface ServiceTile {
   height: number
 }
 
-interface ServiceRow {
+interface AdditionalService {
   id: string
   number: string
   name: string
-  description?: string
-  tiles: ServiceTile[]
+  description: string
 }
 
-const SERVICE_ROWS: ServiceRow[] = [
+// Highlighted services: 01, 02, 05, 09, 10 (each with one curated thumbnail image)
+const FEATURED_SERVICES: FeaturedService[] = [
   {
     id: 'srv-architectural-design',
     number: '01',
     name: 'Architectural Design',
     description:
       'Innovative architectural solutions for residential, commercial, and institutional spaces, balancing aesthetics, functionality, and context.',
-    tiles: [
-      {
-        id: 'tile-arch-1',
-        serviceName: 'Architectural Design',
-        title: 'Architectural Design',
-        subtitle: '01 — Residential, Commercial & Institutional',
-        description:
-          'Innovative architectural solutions for residential, commercial, and institutional spaces, balancing aesthetics, functionality, and context.',
-        src: '/media/images/landscape6.jpeg',
-        alt: 'Architectural exterior pavilion design',
-        width: 1280,
-        height: 984,
-      },
-      {
-        id: 'tile-arch-2',
-        serviceName: 'Architectural Design',
-        title: 'Contextual Built Form',
-        subtitle: '01 — Architectural Design',
-        description:
-          'Innovative architectural solutions for residential, commercial, and institutional spaces, balancing aesthetics, functionality, and context.',
-        src: '/media/images/landscape8.jpeg',
-        alt: 'Contemporary architectural living volume',
-        width: 1280,
-        height: 800,
-      },
-    ],
+    src: '/media/images/landscape6.jpeg',
+    alt: 'Architectural exterior pavilion design',
+    width: 1280,
+    height: 984,
   },
   {
     id: 'srv-interior-design',
@@ -68,270 +42,96 @@ const SERVICE_ROWS: ServiceRow[] = [
     name: 'Interior Design',
     description:
       'Bespoke interiors that reflect individuality through thoughtful spatial planning, material selection, textures, lighting, and detailing.',
-    tiles: [
-      {
-        id: 'tile-int-1',
-        serviceName: 'Interior Design',
-        title: 'Living Pavilion Composition',
-        subtitle: '02 — Interior Design',
-        description:
-          'Bespoke interiors that reflect individuality through thoughtful spatial planning, material selection, textures, lighting, and detailing.',
-        src: '/media/images/landscape1.jpeg',
-        alt: 'Bespoke minimalist living pavilion interior',
-        width: 1280,
-        height: 913,
-      },
-      {
-        id: 'tile-int-2',
-        serviceName: 'Interior Design',
-        title: 'Private Suite Sanctuary',
-        subtitle: '02 — Interior Design',
-        description:
-          'Bespoke interiors that reflect individuality through thoughtful spatial planning, material selection, textures, lighting, and detailing.',
-        src: '/media/images/landscape4.jpeg',
-        alt: 'Calm residential bedroom interior',
-        width: 1280,
-        height: 913,
-      },
-    ],
-  },
-  {
-    id: 'srv-space-planning',
-    number: '03',
-    name: 'Space Planning',
-    description:
-      'Efficient and purposeful layouts that enhance functionality, circulation, comfort, and spatial experience.',
-    tiles: [
-      {
-        id: 'tile-sp-1',
-        serviceName: 'Space Planning',
-        title: 'Spatial Flow & Zoning',
-        subtitle: '03 — Space Planning',
-        description:
-          'Efficient and purposeful layouts that enhance functionality, circulation, comfort, and spatial experience.',
-        src: '/media/images/landscape2.jpeg',
-        alt: 'Open-plan courtyard dining layout',
-        width: 1280,
-        height: 913,
-      },
-      {
-        id: 'tile-sp-2',
-        serviceName: 'Space Planning',
-        title: 'Functional Circulation',
-        subtitle: '03 — Space Planning',
-        description:
-          'Efficient and purposeful layouts that enhance functionality, circulation, comfort, and spatial experience.',
-        src: '/media/images/landscape9.jpeg',
-        alt: 'Balanced interior circulation gallery',
-        width: 1280,
-        height: 853,
-      },
-    ],
-  },
-  {
-    id: 'srv-landscape-design',
-    number: '04',
-    name: 'Landscape Design',
-    description:
-      'Designing harmonious outdoor environments that establish a meaningful connection between architecture and nature.',
-    tiles: [
-      {
-        id: 'tile-land-1',
-        serviceName: 'Landscape Design',
-        title: 'Courtyard Threshold',
-        subtitle: '04 — Landscape Design',
-        description:
-          'Designing harmonious outdoor environments that establish a meaningful connection between architecture and nature.',
-        src: '/media/images/landscape2.jpeg',
-        alt: 'Outdoor courtyard greenery connecting to interior',
-        width: 1280,
-        height: 913,
-      },
-      {
-        id: 'tile-land-2',
-        serviceName: 'Landscape Design',
-        title: 'Architecture & Nature',
-        subtitle: '04 — Landscape Design',
-        description:
-          'Designing harmonious outdoor environments that establish a meaningful connection between architecture and nature.',
-        src: '/media/images/landscape6.jpeg',
-        alt: 'Landscaped exterior pavilion view',
-        width: 1280,
-        height: 984,
-      },
-    ],
+    src: '/media/images/landscape1.jpeg',
+    alt: 'Bespoke minimalist living pavilion interior',
+    width: 1280,
+    height: 913,
   },
   {
     id: 'srv-3d-visualization',
-    number: '05',
+    number: '03',
     name: '3D Visualization',
     description:
       'Realistic architectural renderings and conceptual visualizations that bring design ideas to life before execution.',
-    tiles: [
-      {
-        id: 'tile-3d-2',
-        serviceName: '3D Visualization',
-        title: 'Material & Light Study',
-        subtitle: '05 — 3D Visualization',
-        description:
-          'Realistic architectural renderings and conceptual visualizations that bring design ideas to life before execution.',
-        src: '/media/images/landscape7.jpeg',
-        alt: 'Architectural interior light visualization',
-        width: 1280,
-        height: 913,
-      },
-    ],
-  },
-  {
-    id: 'srv-renovation-remodeling',
-    number: '06',
-    name: 'Renovation & Remodeling',
-    description:
-      'Reimagining existing spaces with contemporary design solutions while enhancing their functionality and character.',
-    tiles: [
-      {
-        id: 'tile-ren-1',
-        serviceName: 'Renovation & Remodeling',
-        title: 'Contemporary Reimagination',
-        subtitle: '06 — Renovation & Remodeling',
-        description:
-          'Reimagining existing spaces with contemporary design solutions while enhancing their functionality and character.',
-        src: '/media/images/landscape3.jpeg',
-        alt: 'Remodeled minimalist kitchen space',
-        width: 1280,
-        height: 852,
-      },
-      {
-        id: 'tile-ren-2',
-        serviceName: 'Renovation & Remodeling',
-        title: 'Character & Function',
-        subtitle: '06 — Renovation & Remodeling',
-        description:
-          'Reimagining existing spaces with contemporary design solutions while enhancing their functionality and character.',
-        src: '/media/images/landscape5.jpeg',
-        alt: 'Refined remodeled lounge interior',
-        width: 1280,
-        height: 984,
-      },
-    ],
-  },
-  {
-    id: 'srv-furniture-lighting',
-    number: '07',
-    name: 'Furniture & Lighting Design',
-    description:
-      'Customized furniture, lighting concepts, and design details that complement the overall spatial identity.',
-    tiles: [
-      {
-        id: 'tile-fl-1',
-        serviceName: 'Furniture & Lighting Design',
-        title: 'Bespoke Furniture & Millwork',
-        subtitle: '07 — Furniture & Lighting Design',
-        description:
-          'Customized furniture, lighting concepts, and design details that complement the overall spatial identity.',
-        src: '/media/images/landscape8.jpeg',
-        alt: 'Custom architectural dining furniture',
-        width: 1280,
-        height: 800,
-      },
-      {
-        id: 'tile-fl-2',
-        serviceName: 'Furniture & Lighting Design',
-        title: 'Layered Lighting Concepts',
-        subtitle: '07 — Furniture & Lighting Design',
-        description:
-          'Customized furniture, lighting concepts, and design details that complement the overall spatial identity.',
-        src: '/media/images/landscape5.jpeg',
-        alt: 'Warm evening architectural lighting',
-        width: 1280,
-        height: 984,
-      },
-    ],
-  },
-  {
-    id: 'srv-project-management',
-    number: '08',
-    name: 'Project Management & Site Supervision',
-    description:
-      'Design coordination, technical guidance, and site supervision to maintain quality and design integrity throughout execution.',
-    tiles: [
-      {
-        id: 'tile-pm-2',
-        serviceName: 'Project Management & Site Supervision',
-        title: 'Execution Quality Control',
-        subtitle: '08 — Project Management & Site Supervision',
-        description:
-          'Design coordination, technical guidance, and site supervision to maintain quality and design integrity throughout execution.',
-        src: '/media/images/landscape9.jpeg',
-        alt: 'Precision stone and interior finish execution',
-        width: 1280,
-        height: 853,
-      },
-    ],
+    src: '/media/images/landscape7.jpeg',
+    alt: 'Architectural interior light visualization',
+    width: 1280,
+    height: 913,
   },
   {
     id: 'srv-turnkey-solutions',
-    number: '09',
+    number: '04',
     name: 'Turnkey Solutions',
     description:
       'End-to-end design and execution services, from initial concept development to final project handover.',
-    tiles: [
-      {
-        id: 'tile-tk-2',
-        serviceName: 'Turnkey Solutions',
-        title: 'End-to-End Delivery',
-        subtitle: '09 — Turnkey Solutions',
-        description:
-          'End-to-end design and execution services, from initial concept development to final project handover.',
-        src: '/media/images/landscape1.jpeg',
-        alt: 'Fully finished residence delivered turnkey',
-        width: 1280,
-        height: 913,
-      },
-    ],
+    src: '/media/images/landscape4.jpeg',
+    alt: 'Fully finished residence delivered turnkey',
+    width: 1280,
+    height: 913,
   },
   {
     id: 'srv-urban-planning',
-    number: '10',
+    number: '05',
     name: 'Urban Planning',
-    tiles: [
-      {
-        id: 'tile-up-1',
-        serviceName: 'Urban Planning',
-        title: 'Urban Planning',
-        subtitle: '10 — Urban Planning',
-        description: 'Urban planning services by IRA Space Architects.',
-        src: '/media/images/landscape7.jpeg',
-        alt: 'Urban planning and spatial framework study',
-        width: 1280,
-        height: 913,
-      },
-      {
-        id: 'tile-up-2',
-        serviceName: 'Urban Planning',
-        title: 'Spatial Context & Scale',
-        subtitle: '10 — Urban Planning',
-        description: 'Urban planning services by IRA Space Architects.',
-        src: '/media/images/landscape6.jpeg',
-        alt: 'Architectural context and site integration',
-        width: 1280,
-        height: 984,
-      },
-    ],
+    description:
+      'Context-led urban planning frameworks shaping resilient neighborhoods, public realms, and cohesive spatial systems.',
+    src: '/media/images/landscape8.jpeg',
+    alt: 'Urban planning and spatial framework study',
+    width: 1280,
+    height: 800,
+  },
+]
+
+// Complementary text-only services: 06 – 10
+const ADDITIONAL_SERVICES: AdditionalService[] = [
+  {
+    id: 'srv-space-planning',
+    number: '06',
+    name: 'Space Planning',
+    description:
+      'Efficient and purposeful layouts that enhance functionality, circulation, comfort, and spatial experience.',
+  },
+  {
+    id: 'srv-landscape-design',
+    number: '07',
+    name: 'Landscape Design',
+    description:
+      'Designing harmonious outdoor environments that establish a meaningful connection between architecture and nature.',
+  },
+  {
+    id: 'srv-renovation-remodeling',
+    number: '08',
+    name: 'Renovation & Remodeling',
+    description:
+      'Reimagining existing spaces with contemporary design solutions while enhancing their functionality and character.',
+  },
+  {
+    id: 'srv-furniture-lighting',
+    number: '09',
+    name: 'Furniture & Lighting Design',
+    description:
+      'Customized furniture, lighting concepts, and design details that complement the overall spatial identity.',
+  },
+  {
+    id: 'srv-project-management',
+    number: '10',
+    name: 'Project Management & Site Supervision',
+    description:
+      'Design coordination, technical guidance, and site supervision to maintain quality and design integrity throughout execution.',
   },
 ]
 
 function ExpandedServiceModal({
-  tile,
+  service,
   onClose,
 }: {
-  tile: ServiceTile
+  service: FeaturedService
   onClose: () => void
 }) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
   const { scrollYProgress } = useScroll({ container: scrollContainerRef })
-  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.2])
-  const textY = useTransform(scrollYProgress, [0, 1], [0, -80])
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1, 1.18])
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -70])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -347,75 +147,72 @@ function ExpandedServiceModal({
       data-lenis-prevent
       role="dialog"
       aria-modal="true"
-      aria-label={tile.title}
+      aria-label={service.name}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
-      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#e8dfd1] text-[#181715]"
+      className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-[#f4efe6] text-[#5c1223]"
     >
-      {/* Top close bar (matches ProjectsShowcase modal) */}
       <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-5 md:px-12">
-        <span className="rounded-full bg-black/50 px-3.5 py-1.5 text-xs uppercase tracking-[0.26em] text-[#f6f4ef] backdrop-blur-md">
-          {tile.serviceName}
+        <span className="rounded-full bg-[#5c1223]/90 px-4 py-1.5 text-xs uppercase tracking-[0.26em] text-[#fbf4e4] backdrop-blur-md">
+          {service.number} — {service.name}
         </span>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close service detail"
-          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/50 bg-black/65 text-[#f6f4ef] shadow-lg backdrop-blur-md transition-colors hover:bg-black/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#5c1223]/30 bg-[#f4efe6]/90 text-[#5c1223] shadow-lg backdrop-blur-md transition-colors hover:bg-[#5c1223] hover:text-[#fbf4e4]"
         >
           <X className="h-5 w-5" />
         </button>
       </div>
 
-      {/* Expanded hero photo with scroll-driven zoom-in */}
-      <div className="relative -mt-20 h-[80vh] w-full overflow-hidden">
+      <div className="relative -mt-20 h-[78vh] w-full overflow-hidden">
         <motion.div
-          layoutId={`service-tile-${tile.id}`}
+          layoutId={`service-card-${service.id}`}
           style={{ scale: imageScale }}
           className="h-full w-full will-change-transform"
         >
           <img
-            src={tile.src}
-            alt={tile.alt}
-            width={tile.width}
-            height={tile.height}
+            src={service.src}
+            alt={service.alt}
+            width={service.width}
+            height={service.height}
             className="h-full w-full object-cover"
           />
         </motion.div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/25"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/15"
         />
       </div>
 
-      {/* Parallaxed service narrative */}
       <motion.div
         style={{ y: textY }}
-        className="mx-auto grid min-h-[65vh] max-w-6xl gap-10 px-6 py-20 will-change-transform md:grid-cols-12 md:px-12 md:py-28"
+        className="mx-auto grid min-h-[60vh] max-w-6xl gap-10 px-6 py-20 will-change-transform md:grid-cols-12 md:px-12 md:py-28"
       >
         <div className="md:col-span-6">
-          <p className="text-xs uppercase tracking-[0.24em] text-[#7a6b57]">
-            {tile.subtitle}
+          <p className="text-xs uppercase tracking-[0.26em] text-[#8a263d]">
+            Signature Discipline · {service.number}
           </p>
-          <h3 className="mt-3 text-4xl font-light tracking-tight md:text-6xl">
-            {tile.title}
+          <h3 className="mt-3 font-display text-4xl font-light tracking-tight text-[#4d0f1d] md:text-6xl">
+            {service.name}
           </h3>
         </div>
 
-        <div className="space-y-6 md:col-span-6 md:border-l md:border-[#181715]/15 md:pl-10">
-          <p className="text-lg font-light leading-relaxed text-[#181715]/90">
-            {tile.description}
+        <div className="space-y-6 md:col-span-6 md:border-l md:border-[#5c1223]/15 md:pl-10">
+          <p className="text-lg font-light leading-relaxed text-[#5c1223]/90">
+            {service.description}
           </p>
-          <p className="text-sm font-light leading-relaxed text-[#181715]/70">
-            Executed end-to-end by our in-house specialists—from material sourcing and shop
+          <p className="text-sm font-light leading-relaxed text-[#5c1223]/70">
+            Executed end-to-end by our in-house specialists — from material sourcing and shop
             drawings to on-site installation and final finishing.
           </p>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex cursor-pointer items-center gap-2 border-b border-[#181715]/40 pb-1 text-xs uppercase tracking-[0.22em] text-[#181715] transition-opacity hover:opacity-70"
+            className="inline-flex cursor-pointer items-center gap-2 border-b border-[#5c1223]/45 pb-1 text-xs uppercase tracking-[0.22em] text-[#5c1223] transition-opacity hover:opacity-70"
           >
             Back to services
           </button>
@@ -426,142 +223,239 @@ function ExpandedServiceModal({
 }
 
 export function MoreServicesSection() {
-  const sectionRef = useRef<HTMLElement | null>(null)
-  const [selectedTile, setSelectedTile] = useState<ServiceTile | null>(null)
+  const [selectedService, setSelectedService] = useState<FeaturedService | null>(null)
+  const [highlightedId, setHighlightedId] = useState<string | null>(null)
+  const [searchParams, setSearchParams] = useSearchParams()
   const { lockScroll, unlockScroll } = useSmoothScroll()
 
+  const highlightParam = searchParams.get('highlight')
+
   useEffect(() => {
-    if (selectedTile) {
+    if (selectedService) {
       lockScroll()
       return () => unlockScroll()
     }
     return undefined
-  }, [selectedTile, lockScroll, unlockScroll])
+  }, [selectedService, lockScroll, unlockScroll])
 
+  // Vertically center the targeted service card and spotlight it for 1s by dimming the rest of the screen
   useEffect(() => {
-    const section = sectionRef.current
-    if (!section) return
+    if (!highlightParam) return undefined
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return
+    let clearTimer: number | undefined
+    const scrollTimer = window.setTimeout(() => {
+      const targetEl = document.getElementById(highlightParam)
+      if (!targetEl) return
 
-    const ctx = gsap.context(() => {
-      const rows = gsap.utils.toArray<HTMLElement>('.service-row', section)
+      const rect = targetEl.getBoundingClientRect()
+      const centeredTop = Math.max(
+        0,
+        rect.top + window.scrollY - (window.innerHeight - rect.height) / 2
+      )
+      window.scrollTo({ top: centeredTop, behavior: 'auto' })
+      setHighlightedId(highlightParam)
 
-      rows.forEach((row) => {
-        const nameEl = row.querySelector<HTMLElement>('.service-row-name')
-        const tiles = row.querySelectorAll<HTMLElement>('.service-row-tile')
+      clearTimer = window.setTimeout(() => {
+        setHighlightedId(null)
+        setSearchParams({}, { replace: true })
+      }, 1000)
+    }, 100)
 
-        if (nameEl) gsap.set(nameEl, { y: 88, autoAlpha: 0 })
-        gsap.set(tiles, { x: 110, autoAlpha: 0 })
+    return () => {
+      window.clearTimeout(scrollTimer)
+      if (clearTimer) window.clearTimeout(clearTimer)
+    }
+  }, [highlightParam, setSearchParams])
 
-        // Trigger each row's staggered slide-in as it approaches the middle of the screen (reversible on scrollback)
-        const rowTl = gsap.timeline({
-          scrollTrigger: {
-            trigger: row,
-            start: 'top 85%',
-            end: 'top 42%',
-            scrub: true,
-          },
-        })
-
-        rowTl.to(
-          tiles,
-          {
-            x: 0,
-            autoAlpha: 1,
-            duration: 0.45,
-            stagger: 0.14,
-            ease: 'power2.out',
-          },
-          0
-        )
-
-        if (nameEl) {
-          rowTl.to(nameEl, { y: 0, autoAlpha: 1, duration: 0.55, ease: 'power3.out' }, 0.24)
-        }
-      })
-    }, section)
-
-    return () => ctx.revert()
-  }, [])
+  const primaryPair = FEATURED_SERVICES.slice(0, 2) // 01, 02
+  const secondaryTrio = FEATURED_SERVICES.slice(2) // 03, 04, 05
 
   return (
     <section
       id="services"
-      ref={sectionRef}
-      aria-label="Our services"
-      className="relative z-30 overflow-x-clip bg-[#050504] px-6 py-16 text-[var(--arch-ivory)] md:px-12 md:py-20"
+      aria-labelledby="services-heading"
+      className="relative z-30 overflow-x-clip bg-[#f4efe6] px-6 py-24 text-[#5c1223] md:px-12 lg:px-16 lg:py-32"
     >
+      {/* 1s spotlight dim overlay when landing via an About pillar link */}
+      {createPortal(
+        <AnimatePresence>
+          {highlightedId && (
+            <motion.div
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="pointer-events-none fixed inset-0 z-40 bg-black/68"
+            />
+          )}
+        </AnimatePresence>,
+        document.body
+      )}
+
       <div className="mx-auto max-w-7xl">
-        <div className="mb-10 flex flex-col justify-between gap-4 border-b border-white/15 pb-6 md:mb-12 md:flex-row md:items-end">
-          <h2 className="text-3xl font-light tracking-tight md:text-5xl">
-            Our Services
-          </h2>
-          <p className="max-w-xl text-sm font-light leading-relaxed text-[var(--arch-ivory)]/75 md:text-right">
-            At IRA Space Architects, we offer comprehensive architectural and interior design
-            solutions, transforming our clients’ visions into functional, aesthetically refined,
-            and thoughtfully designed spaces.
+        {/* Clean header (About intro moved to dedicated AboutSection before Rooms) */}
+        <div className="mb-14 flex flex-col justify-between gap-4 border-b border-[#5c1223]/18 pb-8 md:mb-16 md:flex-row md:items-end">
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.34em] text-[#8a263d]">
+              Capabilities
+            </p>
+            <h2
+              id="services-heading"
+              className="mt-3 font-display text-4xl font-light tracking-tight text-[#4d0f1d] sm:text-5xl md:text-6xl"
+            >
+              Our Services
+            </h2>
+          </div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#8a263d]/80">
+            05 Signature · 05 Supporting
           </p>
         </div>
 
-        <div className="divide-y divide-white/10">
-          {SERVICE_ROWS.map((row) => (
-            <div
-              key={row.id}
-              className="service-row grid grid-cols-1 items-center gap-5 py-6 md:grid-cols-12 md:gap-8 md:py-7"
-            >
-              {/* Flush-left service number, name, and description */}
-              <div className="service-row-name will-change-transform md:col-span-6">
-                <p className="text-[11px] uppercase tracking-[0.26em] text-[#b8793b]">
-                  {row.number}
-                </p>
-                <h3 className="mt-1.5 text-2xl font-light tracking-tight text-[var(--arch-ivory)] md:text-3xl">
-                  {row.name}
-                </h3>
-                {row.description && (
-                  <p className="mt-2 max-w-lg text-xs font-light leading-relaxed text-[var(--arch-ivory)]/70 md:text-sm">
-                    {row.description}
-                  </p>
-                )}
-              </div>
+        {/* Highlighted Row 1: Services 01 & 02 (Large editorial pair) */}
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:gap-10">
+          {primaryPair.map((service) => {
+            const isHighlighted = highlightedId === service.id
+            return (
+              <button
+                key={service.id}
+                id={service.id}
+                type="button"
+                onClick={() => setSelectedService(service)}
+                className={`group flex h-full cursor-pointer flex-col text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5c1223] ${
+                  isHighlighted
+                    ? 'relative z-50 rounded-sm bg-[#f4efe6] p-3 shadow-2xl ring-2 ring-[#e2b076]'
+                    : ''
+                }`}
+              >
+                <motion.div
+                  layoutId={`service-card-${service.id}`}
+                  className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8dfd1]"
+                >
+                  <img
+                    src={service.src}
+                    alt={service.alt}
+                    width={service.width}
+                    height={service.height}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                  />
+                  <span className="absolute left-4 top-4 bg-[#f4efe6]/90 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.26em] text-[#5c1223] backdrop-blur-sm">
+                    {service.number}
+                  </span>
+                </motion.div>
 
-              {/* Row of clickable image tiles */}
-              <div className="service-row-tiles grid grid-cols-2 gap-3 md:col-span-6 md:gap-4">
-                {row.tiles.map((tile) => (
-                  <button
-                    key={tile.id}
-                    type="button"
-                    onClick={() => setSelectedTile(tile)}
-                    className="service-row-tile group block w-full cursor-pointer text-left will-change-transform focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                  >
-                    <motion.div
-                      layoutId={`service-tile-${tile.id}`}
-                      className="relative aspect-[16/10] w-full overflow-hidden bg-white/5"
-                    >
-                      <img
-                        src={tile.src}
-                        alt={tile.alt}
-                        width={tile.width}
-                        height={tile.height}
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                <div className="mt-5 flex items-start justify-between gap-4 border-b border-[#5c1223]/18 pb-6">
+                  <div>
+                    <h3 className="font-display text-3xl font-light tracking-tight text-[#4d0f1d] transition-colors group-hover:text-[#8a263d] md:text-4xl">
+                      {service.name}
+                    </h3>
+                    <p className="mt-2.5 max-w-lg text-sm font-light leading-relaxed text-[#5c1223]/75">
+                      {service.description}
+                    </p>
+                  </div>
+                  <ArrowUpRight
+                    className="mt-1.5 h-5 w-5 shrink-0 text-[#8a263d] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    strokeWidth={1.6}
+                    aria-hidden="true"
+                  />
+                </div>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Highlighted Row 2: Services 03, 04 & 05 (Balanced 3-column showcase) */}
+        <div className="mt-10 grid grid-cols-1 gap-8 md:mt-14 md:grid-cols-3 lg:gap-10">
+          {secondaryTrio.map((service) => {
+            const isHighlighted = highlightedId === service.id
+            return (
+              <button
+                key={service.id}
+                id={service.id}
+                type="button"
+                onClick={() => setSelectedService(service)}
+                className={`group flex h-full cursor-pointer flex-col text-left transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#5c1223] ${
+                  isHighlighted
+                    ? 'relative z-50 rounded-sm bg-[#f4efe6] p-3 shadow-2xl ring-2 ring-[#e2b076]'
+                    : ''
+                }`}
+              >
+                <motion.div
+                  layoutId={`service-card-${service.id}`}
+                  className="relative aspect-[16/10] w-full overflow-hidden bg-[#e8dfd1]"
+                >
+                  <img
+                    src={service.src}
+                    alt={service.alt}
+                    width={service.width}
+                    height={service.height}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                  />
+                  <span className="absolute left-4 top-4 bg-[#f4efe6]/90 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.26em] text-[#5c1223] backdrop-blur-sm">
+                    {service.number}
+                  </span>
+                </motion.div>
+
+                <div className="mt-4 flex flex-1 flex-col justify-between border-b border-[#5c1223]/18 pb-6">
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="font-display text-2xl font-light tracking-tight text-[#4d0f1d] transition-colors group-hover:text-[#8a263d] lg:text-[1.85rem]">
+                        {service.name}
+                      </h3>
+                      <ArrowUpRight
+                        className="mt-1 h-4 w-4 shrink-0 text-[#8a263d] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                        strokeWidth={1.6}
+                        aria-hidden="true"
                       />
-                    </motion.div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ))}
+                    </div>
+                    <p className="mt-2 text-xs font-light leading-relaxed text-[#5c1223]/75 sm:text-sm">
+                      {service.description}
+                    </p>
+                  </div>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Remaining 5 services (03, 04, 06, 07, 08): Clean typographic text-only index */}
+        <div className="mt-20 pt-4 lg:mt-24">
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <p className="text-[11px] font-medium uppercase tracking-[0.32em] text-[#8a263d]">
+              Also Offered
+            </p>
+            <span className="h-px flex-1 bg-[#5c1223]/15" aria-hidden="true" />
+          </div>
+
+          <ul className="divide-y divide-[#5c1223]/15 border-b border-[#5c1223]/15">
+            {ADDITIONAL_SERVICES.map((service) => (
+              <li
+                key={service.id}
+                className="group grid grid-cols-1 items-baseline gap-2 py-6 transition-colors hover:bg-[#5c1223]/[0.03] md:grid-cols-12 md:gap-8 md:px-2"
+              >
+                <span className="text-[11px] font-medium uppercase tracking-[0.26em] text-[#8a263d]/80 md:col-span-1">
+                  {service.number}
+                </span>
+                <h3 className="font-display text-2xl font-light tracking-tight text-[#4d0f1d] md:col-span-4 md:text-[1.75rem]">
+                  {service.name}
+                </h3>
+                <p className="text-sm font-light leading-relaxed text-[#5c1223]/75 md:col-span-7">
+                  {service.description}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
       {createPortal(
         <AnimatePresence>
-          {selectedTile && (
+          {selectedService && (
             <ExpandedServiceModal
-              tile={selectedTile}
-              onClose={() => setSelectedTile(null)}
+              service={selectedService}
+              onClose={() => setSelectedService(null)}
             />
           )}
         </AnimatePresence>,

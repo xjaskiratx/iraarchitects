@@ -185,15 +185,71 @@
   mask-repeat: no-repeat;
 }
 
-/* Softly masked edges for frosted navbar and footer backdrops */
+/* Softly masked edge for frosted navbar backdrop */
 .nav-bottom-mask {
   -webkit-mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 0%, black 52%, transparent 100%);
 }
 
-.footer-top-mask {
-  -webkit-mask-image: linear-gradient(to top, black 0%, black 52%, transparent 100%);
-  mask-image: linear-gradient(to top, black 0%, black 52%, transparent 100%);
+/* FAQ answer top-to-bottom wipe/fade reveal synced to 250ms open / 200ms close */
+.faq-answer-reveal-closed {
+  opacity: 0;
+  transform: translateY(-6px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 42%,
+    transparent 58%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 42%,
+    transparent 58%,
+    transparent 100%
+  );
+  -webkit-mask-size: 100% 240%;
+  mask-size: 100% 240%;
+  -webkit-mask-position: 0% 100%;
+  mask-position: 0% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition:
+    opacity 200ms ease-out,
+    transform 200ms ease-out,
+    -webkit-mask-position 200ms ease-out,
+    mask-position 200ms ease-out;
+}
+
+.faq-answer-reveal-open {
+  opacity: 1;
+  transform: translateY(0);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 42%,
+    transparent 58%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    black 0%,
+    black 42%,
+    transparent 58%,
+    transparent 100%
+  );
+  -webkit-mask-size: 100% 240%;
+  mask-size: 100% 240%;
+  -webkit-mask-position: 0% 0%;
+  mask-position: 0% 0%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  transition:
+    opacity 250ms ease-out,
+    transform 250ms ease-out,
+    -webkit-mask-position 250ms ease-out,
+    mask-position 250ms ease-out;
 }
 
 /* Soft-feathered bottom-to-top spotlight sweep (0% 0% = hidden, 0% 100% = fully lit bottom-to-top) */
