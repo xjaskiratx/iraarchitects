@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { AmbientAudioEngine } from '@/components/audio/AmbientAudioEngine'
 import { StudioConcierge } from '@/components/chat/StudioConcierge'
@@ -228,12 +228,20 @@ function ContactPage() {
   )
 }
 
-export function App() {
+function AnimatedRoutes() {
+  const location = useLocation()
+  const prefersReducedMotion = useReducedMotion()
+
   return (
-    <BrowserRouter>
-      <SmoothScrollProvider>
-        <ScrollToTop />
-        <Routes>
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.14, ease: 'easeOut' }}
+      >
+        <Routes location={location}>
           <Route path="/" element={<HomePage />} />
           <Route path="/rooms" element={<RoomsPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
@@ -241,6 +249,17 @@ export function App() {
           <Route path="/careers" element={<CareersPage />} />
           <Route path="/contact" element={<ContactPage />} />
         </Routes>
+      </motion.div>
+    </AnimatePresence>
+  )
+}
+
+export function App() {
+  return (
+    <BrowserRouter>
+      <SmoothScrollProvider>
+        <ScrollToTop />
+        <AnimatedRoutes />
       </SmoothScrollProvider>
     </BrowserRouter>
   )

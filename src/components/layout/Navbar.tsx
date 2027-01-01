@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useSmoothScroll } from '@/components/layout/smoothScrollContext'
 
 const NAV_LINKS = [
   { to: '/projects', label: 'Projects' },
@@ -12,6 +13,12 @@ export function Navbar() {
   const [visible, setVisible] = useState(true)
   const lastScrollYRef = useRef(0)
   const { pathname } = useLocation()
+  const { scrollTo } = useSmoothScroll()
+
+  const handleNavClick = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+    scrollTo(document.documentElement, { duration: 0 })
+  }
 
   useEffect(() => {
     setVisible(true)
@@ -53,6 +60,7 @@ export function Navbar() {
       />
       <Link
         to="/"
+        onClick={handleNavClick}
         className="relative z-10 shrink-0 text-xs font-medium uppercase leading-none tracking-[0.28em] text-[var(--arch-ivory)]/90 transition-opacity hover:opacity-70"
       >
         IRA Space
@@ -67,6 +75,7 @@ export function Navbar() {
             <Link
               key={link.to}
               to={link.to}
+              onClick={handleNavClick}
               className={`transition-opacity hover:opacity-70 ${
                 isActive ? 'text-[#e2b076]' : ''
               }`}

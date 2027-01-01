@@ -53,11 +53,12 @@ export function HomeStaticHero() {
       className="relative z-10 h-[100svh] w-full overflow-hidden bg-[#0b0a09]"
     >
       <img
-        src="/media/images/home-hero-static.jpeg"
+        src="/media/images/home-hero-static.webp"
         alt="Completed contemporary architectural residence at dusk"
         width={1920}
         height={1080}
         fetchPriority="high"
+        decoding="async"
         className="home-hero-img h-full w-full object-cover object-center will-change-transform"
       />
 

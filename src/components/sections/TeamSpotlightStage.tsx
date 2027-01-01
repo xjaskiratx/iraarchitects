@@ -92,7 +92,11 @@ export function TeamSpotlightStage() {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/30"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, #050504 0%, rgba(5,5,4,0.45) 18%, rgba(5,5,4,0.18) 46%, rgba(5,5,4,0.72) 82%, #050504 100%)',
+            }}
           />
         </div>
 
@@ -194,7 +198,11 @@ export function TeamSpotlightStage() {
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/30"
+            className="absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, #050504 0%, rgba(5,5,4,0.45) 18%, rgba(5,5,4,0.18) 46%, rgba(5,5,4,0.72) 82%, #050504 100%)',
+            }}
           />
         </div>
 

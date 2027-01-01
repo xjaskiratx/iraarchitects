@@ -77,12 +77,18 @@ export function FaqSection() {
           </p>
           <Link
             to="/contact"
-            className="group mt-8 inline-flex items-center gap-2 border-b border-[#cfa15a]/55 pb-1.5 text-xs uppercase tracking-[0.24em] text-[#e2b076] transition-colors hover:border-[#fff2d4] hover:text-[#fff6e2]"
+            className="group relative mt-8 inline-flex flex-col items-start text-xs uppercase tracking-[0.24em] text-[#e2b076] transition-colors duration-150 hover:text-[#fff6e2]"
           >
-            <span>Ask Something Specific</span>
-            <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            <span className="inline-flex items-center gap-2 pb-1.5">
+              <span>Ask Something Specific</span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </span>
+            <span
               aria-hidden="true"
+              className="block h-px w-full transform-gpu bg-[#cfa15a]/75 transition-colors duration-150 group-hover:bg-[#fff2d4]"
             />
           </Link>
         </div>
