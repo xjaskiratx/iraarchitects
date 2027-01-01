@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 const NAV_LINKS = [
-  { to: '/rooms', label: 'Rooms' },
   { to: '/projects', label: 'Projects' },
   { to: '/services', label: 'Services' },
+  { to: '/careers', label: 'Careers' },
   { to: '/contact', label: 'Contact' },
 ]
 
@@ -42,24 +42,24 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 flex w-full items-center justify-between px-6 py-4 text-[var(--arch-ivory)] transition-transform duration-300 ease-out will-change-transform md:px-12 md:py-5 ${
+      className={`fixed inset-x-0 top-0 z-40 flex w-full items-center justify-between px-6 py-5 text-[var(--arch-ivory)] transition-transform duration-300 ease-out will-change-transform md:px-12 lg:px-16 ${
         visible ? 'translate-y-0' : '-translate-y-full'
       }`}
     >
-      {/* Frosted backdrop with softly masked bottom edge (keeps text crisp) */}
+      {/* Frosted backdrop strictly aligned to header bounds for equal top/bottom spacing */}
       <div
         aria-hidden="true"
-        className="nav-bottom-mask pointer-events-none absolute inset-x-0 -bottom-5 top-0 bg-gradient-to-b from-black/55 via-black/30 to-transparent backdrop-blur-md"
+        className="pointer-events-none absolute inset-0 border-b border-white/10 bg-black/45 backdrop-blur-md"
       />
       <Link
         to="/"
-        className="relative z-10 text-xs font-medium uppercase tracking-[0.26em] text-[var(--arch-ivory)]/90 transition-opacity hover:opacity-70"
+        className="relative z-10 shrink-0 text-xs font-medium uppercase leading-none tracking-[0.28em] text-[var(--arch-ivory)]/90 transition-opacity hover:opacity-70"
       >
         IRA Space
       </Link>
       <nav
         aria-label="Primary"
-        className="relative z-10 flex items-center gap-6 text-sm font-semibold uppercase tracking-[0.16em] md:gap-9 md:text-[15px]"
+        className="relative z-10 flex items-center gap-6 text-[11px] font-medium uppercase leading-none tracking-[0.2em] sm:gap-8 md:gap-10 md:text-xs lg:gap-12"
       >
         {NAV_LINKS.map((link) => {
           const isActive = pathname === link.to
